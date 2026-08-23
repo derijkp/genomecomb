@@ -612,6 +612,7 @@ proc process_reports_job {args} {
 		set target $sampledir/reports/somalier-$sample.somalier
 		set target2 $sampledir/reports/somalier-AB-plot-$sample.html
 		set bamfile [lindex $bamfiles 0]
+		set bamindex $bamfile.[indexext $bamfile]
 		set sitesfile [gzfile $dbdir/extra/sites*.vcf]
 		if {![file exists $sitesfile]} {
 			puts stderr "skipping somalier report as there is no sites file found ($dbdir/extra/sites*.vcf)"
@@ -620,7 +621,7 @@ proc process_reports_job {args} {
 		} else {
 			set refseq [refseq $dbdir]
 			job somalier-$sample -deps {
-				$bamfile $sitesfile $refseq
+				$bamfile $bamindex $sitesfile $refseq
 			} -targets {
 				$target $target2
 			} -vars {
