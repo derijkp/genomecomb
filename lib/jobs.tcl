@@ -1071,7 +1071,7 @@ proc time_seconds {diff} {
 }
 
 proc job_parse_log {job} {
-	set submittime {} ; set starttime {} ; set endtime {} ; set duration {}
+	set run {} ; set submittime {} ; set starttime {} ; set endtime {} ; set duration {} ; set host {}
 	set currentrun {} ; set currentsubmittime {}; set currentstarttime {} ; set currentjobid {} ; set currenthost {}
 	set time_seconds ""
 	set status unkown
@@ -1083,15 +1083,32 @@ proc job_parse_log {job} {
 #	set logdata [lrange $logdata [lindex $poss end] end]
 	set finishedlist {}
 	set errorlist {}
+	# speed up (for long ones) by extracting only useful (for this) lines
+	if {[catch {exec grep -E {submitted|starting|failed|skipped|skipping|finished} [job.file log $job]} logdata]} {
+		return [list $status $starttime $endtime $run $duration $submittime $time_seconds $host]
+	}
+	if {![regexp {submitted|starting|failed|finished} $logdata]} {
+		# if none of these is available, we cannot extract usefull information from the logfile, presume skipped
+		return [list skipped $starttime $endtime $run $duration $submittime $time_seconds $host]
+	}
+	set logdata [split $logdata \n]
+	set submitpattern {^([0-9:. -]+)[ \t]-+ submitted .* \(run (.*)\) --}
+	set startingpatternon [subst -nocommands -nobackslashes {([0-9:. -]+)[ \t]starting ${tail} on (.*)($|:)}]
+	set startingpattern [subst -nocommands -nobackslashes {([0-9:. -]+)[ \t]starting ${tail}($|:)}]
+	set finishedpattern [subst -nocommands -nobackslashes {([0-9:. -]+)[ \t]${tail} finished($|:)}]
+	set failedpattern1 [subst -nocommands -nobackslashes {([0-9:. -]+)[ \t]${tail} failed($|:)}]
+	set failedpattern2 [subst -nocommands -nobackslashes {([0-9:. -]+)[ \t]job ${tail} failed($|:)}]
+	set skippedpattern1 [subst -nocommands -nobackslashes {([0-9:. -]+)[ \t>-]+job ${tail} skipped($|:)}]
+	set skippedpattern2 [subst -nocommands -nobackslashes {([0-9:. -]+)[ \t]skipping ${tail}($|:)}]
 	foreach line $logdata {
 		# if {![regexp {submitted|starting|finished|failed|skipped|skipping} $line]} continue
-		if {[regexp {^([0-9:. -]+)[ \t]-+ submitted .* \(run (.*)\) --} $line temp currentsubmittime currentrun]} {
+		if {[regexp $submitpattern $line temp currentsubmittime currentrun]} {
 			set status submitted
-		} elseif {[regexp [subst -nocommands -nobackslashes {([0-9:. -]+)[ \t]starting ${tail} on (.*)($|:)}] $line temp currentstarttime currenthost]} {
+		} elseif {[regexp $startingpatternon $line temp currentstarttime currenthost]} {
 			set status running
-		} elseif {[regexp [subst -nocommands -nobackslashes {([0-9:. -]+)[ \t]starting ${tail}($|:)}] $line temp currentstarttime]} {
+		} elseif {[regexp $startingpattern $line temp currentstarttime]} {
 			set status running
-		} elseif {[regexp [subst -nocommands -nobackslashes {([0-9:. -]+)[ \t]${tail} finished($|:)}] $line temp endtime]} {
+		} elseif {[regexp $finishedpattern $line temp endtime]} {
 			set run $currentrun
 			set submittime $currentsubmittime
 			set starttime $currentstarttime
@@ -1100,8 +1117,8 @@ proc job_parse_log {job} {
 			set status finished
 			lappend finishedlist [list $run $submittime $starttime $endtime $host]
 		} elseif {
-			[regexp [subst -nocommands -nobackslashes {([0-9:. -]+)[ \t]${tail} failed($|:)}] $line temp endtime] 
-			|| [regexp [subst -nocommands -nobackslashes {([0-9:. -]+)[ \t]job ${tail} failed($|:)}] $line temp endtime]
+			[regexp $failedpattern1 $line temp endtime] 
+			|| [regexp $failedpattern2 $line temp endtime]
 		} {
 			set run $currentrun
 			set submittime $currentsubmittime
@@ -1110,9 +1127,9 @@ proc job_parse_log {job} {
 			set host $currenthost
 			set status error
 			lappend errorlist [list $run $submittime $starttime $endtime $host]
-		} elseif {[regexp [subst -nocommands -nobackslashes {([0-9:. -]+)[ \t>-]+job ${tail} skipped($|:)}] $line temp skiptime]} {
+		} elseif {[regexp $skippedpattern1 $line temp skiptime]} {
 			if {$status ne "finished"} {set status skipped}
-		} elseif {[regexp [subst -nocommands -nobackslashes {([0-9:. -]+)[ \t]skipping ${tail}($|:)}] $line temp skiptime]} {
+		} elseif {[regexp $skippedpattern2 $line temp skiptime]} {
 			if {$status ne "finished"} {set status skipped}
 		}
 	}
