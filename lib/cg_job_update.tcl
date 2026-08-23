@@ -226,7 +226,7 @@ proc job_update {logfile {cleanup success} {force 0} {removeold 0} {rundone 0}} 
 			set time_seconds [timebetween_inseconds $starttime $endtime]
 		}
 		# check if we need to parse logs
-		if {$starttime eq "" || $endtime eq "" | $duration eq "" | $force | ($status eq "error" && [file_or_link_exists [job.file log $job]])} {
+		if {$starttime eq "" || $endtime eq "" || $duration eq "" || $force || ($status eq "error" && [file_or_link_exists [job.file log $job]])} {
 			if {[file_or_link_exists [job.file log $job]]} {
 				set jobloginfo [job_parse_log $job]
 				foreach {status starttime endtime run duration submittime time_seconds} $jobloginfo break
