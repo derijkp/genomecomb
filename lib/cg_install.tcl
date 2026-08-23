@@ -59,6 +59,7 @@ proc cg_install {args} {
 		star	bin	https://genomecomb.bioinf.be/download/extra/STAR-2.7.9a_2021-06-25-linux-x86_64.tar.gz
 		strelka	bin	https://genomecomb.bioinf.be/download/extra/strelka-2.9.10-linux-x86_64.tar.gz
 		qorts	bin	https://genomecomb.bioinf.be/download/extra/QoRTs-1.3.6.tar.gz
+		rnaseqc	bin	https://github.com/getzlab/rnaseqc/releases/download/v2.4.2/rnaseqc.v2.4.2.linux.gz
 		modkit	bin	https://genomecomb.bioinf.be/download/extra/modkit-0.6.4-linux-x86_64.tar.gz
 		AnnotSV	bin	https://genomecomb.bioinf.be/download/extra/AnnotSV-3.5.10-linux-x86_64.tar.gz
 		somalier	bin	https://github.com/brentp/somalier/releases/download/v0.3.3/somalier
@@ -119,6 +120,10 @@ proc cg_install {args} {
 				exec tar xvzf $tempfile
 				file delete $tempfile
 			} else {
+				if {[regexp {.gz$} $url]} {
+					exec gunzip $tempfile
+					set tempfile [gzroot $tempfile]
+				}
 				chmod ug+x $tempfile
 				if {[regexp {[0-9.-]+$} [lindex [file split $url] end-1] v]} {
 					file rename -force $tempfile $bindir/$item-$v
