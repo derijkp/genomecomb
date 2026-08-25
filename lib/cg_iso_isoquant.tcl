@@ -1788,7 +1788,7 @@ proc iso_isoquant_job {args} {
 		set regions [list_remove [distrreg_regs $distrreg $refseq g] unaligned]
 	}
 	if {[llength $rDNA]} {
-		set regions [regions_insert $regions $rDNA $refseq]
+		set regions [regions_insert $regions $rDNA $refseq -]
 	}
 	cd $sampledir
 	set sample [file tail $sampledir]

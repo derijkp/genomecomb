@@ -155,7 +155,7 @@ proc regions_insert_next {list posVar cVar bVar eVar} {
 	return $cur	
 }
 
-proc regions_insert {regions rDNA refseq} {
+proc regions_insert {regions rDNA refseq {sep :} {onlyoverlapping 1}} {
 	set regions [bsort $regions]
 	set inserts {}
 	foreach r [bsort $rDNA] {
@@ -174,36 +174,46 @@ proc regions_insert {regions rDNA refseq} {
 				# full chromosome overlap
 				foreach {c b e} [split [samregions $region $refseq 1] :-] break
 				if {$b < $curb} {
-					lappend result $c:$b-$curb
+					lappend result $c${sep}$b-$curb
 				}
-				lappend result $c:$curb-$cure
+				lappend result $c${sep}$curb-$cure
 				if {$e > $cure} {
-					lappend result $c:$cure-$e
+					lappend result $c${sep}$cure-$e
 				}
 				set cur [regions_insert_next $inserts pos curc curb cure]
 				set region [regions_insert_next $regions regionpos c b e]
 			} else {
 				if {$curb > $e} {
 					# puts "no overlap, not at rdna region yet, lappend region"
-					lappend result $region
+					if {$b eq ""} {
+						lappend result $region
+					} else {
+						lappend result $c${sep}$b-$e
+					}
 					set region [regions_insert_next $regions regionpos c b e]
 				} elseif {$cure < $b} {
 					# puts "no overlap, but rdna region is passed"
-					lappend result $cur
+					if {!$onlyoverlapping} {
+						if {$curb eq ""} {
+							lappend result $cur
+						} else {
+							lappend result $curc${sep}$curb-$cure
+						}
+					}
 					set cur [regions_insert_next $inserts pos curc curb cure]
 				} elseif {$e > $curb} {
 					# puts "overlap"
 					if {$b < $curb} {
-						lappend result $c:$b-$curb
+						lappend result $c${sep}$b-$curb
 					}
-					lappend result $c:$curb-$cure
+					lappend result $c${sep}$curb-$cure
 					while {$cure > $e} {
 						set region [regions_insert_next $regions regionpos c b e]
 					}
 					if {$b < $cure} {
 						if {$cure < $e} {
 							set b $cure
-							set region $c:$b-$e
+							set region $c${sep}$b-$e
 						} else {
 							set region [regions_insert_next $regions regionpos c b e]
 						}
@@ -212,10 +222,20 @@ proc regions_insert {regions rDNA refseq} {
 				}
 			}
 		} elseif {$region eq "" || ($cur ne "" && [bsort [list $cur $region]] eq [list $cur $region])} {
-			lappend result $cur
+			if {!$onlyoverlapping} {
+				if {$curb eq ""} {
+					lappend result $cur
+				} else {
+					lappend result $curc${sep}$curb-$cure
+				}
+			}
 			set cur [regions_insert_next $inserts pos curc curb cure]
 		} else {
-			lappend result $region
+			if {$b eq ""} {
+				lappend result $region
+			} else {
+				lappend result $c${sep}$b-$e
+			}
 			set region [regions_insert_next $regions regionpos c b e]
 		}
 	}
@@ -251,7 +271,7 @@ proc getrDNA {refseq rDNA} {
 	if {![llength $rDNA]} {
 		global cache_rDNA
 		if {![info exists cache_rDNA]} {
-			set cache_rDNA {}
+			set cache_rDNA_temp {}
 			set ofile [gzfile [refdir $refseq]/extra/reg_*_rDNA.tsv]
 			if {[file exists $ofile]} {
 				set f [gzopen $ofile]
@@ -259,11 +279,17 @@ proc getrDNA {refseq rDNA} {
 				if {$header ne {chromosome begin end}} {error "$ofile does not have fields: chromosome begin end"}
 				while {[gets $f line] != -1} {
 					foreach {c b e} [split $line \t] break
-					incr b
-					lappend cache_rDNA $c:$b-$e
+					if {![isint $b] || ![isint $e]} {
+						set b 1
+						set e [ref_chrsize [refseq $refseq] $c]
+					} else {
+						incr b
+					}
+					lappend cache_rDNA_temp $c:$b-$e
 				}
 				gzclose $f
 			}
+			set cache_rDNA $cache_rDNA_temp
 		}
 		return $cache_rDNA
 	}
