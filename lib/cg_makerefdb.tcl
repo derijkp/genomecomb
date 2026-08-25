@@ -535,6 +535,7 @@ proc makerefdb_job {args} {
 		set o [open extra/reg_${build}_rDNA.tsv w]
 		puts $o chromosome\tbegin\tend
 		foreach region $rDNA {
+			foreach {chromosome begin end} {{} {} {}} break
 			foreach {chromosome begin end} [split $region :-] break
 			puts $o $chromosome\t$begin\t$end
 		}

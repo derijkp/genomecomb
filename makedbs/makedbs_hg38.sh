@@ -33,7 +33,7 @@ Y	56887903	57217415	PAR2
 set organelles {chromosome
 chrM
 }
-set rDNA {chr21:8183844-8454792 chr22_KI270733v1_random chr21_ML143377v1_fix:421401-518899 chrUn_GL000220v1}
+set rDNA {chr21:8183844-8454792 chr22_KI270733v1_random chrUn_GL000220v1}
 set dbsnpversion 155
 # set refSeqFuncElemsurl https://ftp.ncbi.nlm.nih.gov/genomes/refseq/vertebrate_mammalian/Homo_sapiens/annotation_releases/109.20200522/GCF_000001405.39_GRCh38.p13/GCF_000001405.39_GRCh38.p13_genomic.gff.gz
 set refSeqFuncElemsurl https://ftp.ncbi.nlm.nih.gov/genomes/refseq/vertebrate_mammalian/Homo_sapiens/annotation_releases/110/GCF_000001405.40_GRCh38.p14/GCF_000001405.40_GRCh38.p14_genomic.gff.gz
@@ -180,12 +180,16 @@ mklink extra/gene_${build}_ncbiRefSeqCurated.tsv.gz.tbi gene_${build}_refGene.ts
 cg tsv2gtf extra/gene_${build}_cgencode.tsv.gz extra/gene_${build}_cgencode.gtf
 
 set target extra/reg_${build}_distrg.tsv
+set scriptdir [file dir [info script]]
 job reg_${build}_nolowgene -deps {
 	extra/gene_${build}_cgencode.tsv.zst
 	extra/reg_${build}_nolowgene200k.tsv.zst
 } -targets {
 	$target
-} -vars {build} -code {
+} -vars {build scriptdir} -code {
+	cp $scriptdir/reg_hg38_distrg.tsv $target
+	if 0 {
+	# this is how the specific was made (based on earlier gencode)
 	proc sizes {list} {
 		set list [split [string trim $list] \n]
 		set list [list_subindex $list 0]
@@ -231,6 +235,9 @@ job reg_${build}_nolowgene -deps {
 	# sizes [join [bsort $problemregions] \n]
 	set regions [distrreg_regs g5000000 [pwd] s 0]
 	# These regions are to large still from the 200k file, remove and replace with smaller
+	if {[list_common $problemregions $regions] ne $problemregions} {
+		error "extra/reg_${build}_distrg.tsv error: something changed in the original regions, cannot replace problem regions"
+	}
 	set regions [list_lremove $regions $problemregions]
 	lappend regions {*}{
 		chr1-144101052-147845873
@@ -290,8 +297,12 @@ job reg_${build}_nolowgene -deps {
 	}
 	close $o
 	file rename -force $target.temp $target
-	# check
-	cg regsubtract extra/reg_${build}_fullgenome.tsv.zst $target | cg covered
+	# check (chr1_* etc are present as chr1_ in dirstrg, so some diff is expected)
+	set diff [lindex [cg regsubtract extra/reg_${build}_fullgenome.tsv.zst $target | cg covered] end]
+	if {$diff != 11427077} {
+		error "extra/reg_${build}_distrg.tsv error: coverage does not match expected"
+	}
+	}
 }
 
 #job gtf -targets {
