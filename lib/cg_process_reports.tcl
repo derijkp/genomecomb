@@ -354,7 +354,9 @@ proc reports_singlecell {sampledir} {
 	}
 	close $o
 	set countfile [gzfile $sampledir/read_assignments-isoquant_sc-*$sample.tsv $sampledir/read_assignments-isoquant_sc*-$sample.tsv]
-	cg select -overwrite 1 -f {
+	cg select -overwrite 1 -q {
+		$umicount ne ""
+	} -f {
 		{rcovered_pct=round($covered_pct)}
 		{ccount=if($ambiguity <= 1,if($umicount <= 1,1,1.0/$umicount),1.0/($ambiguity * $umicount))}
 	} -g rcovered_pct -gc sum(ccount) $countfile $sampledir/reports/singlecell-isoform_pctcovered-$sample.tsv.temp
