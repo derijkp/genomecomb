@@ -788,7 +788,8 @@ proc sc_barcodes_job args {
 			ref fastq resultdir
 		} -procs {
 		} -code {
-
+			set temptarget [filetemp $target]
+			set temptarget2 [filetemp $target2]
 			#
 			# load barcodematching
 			unset -nocomplain a
@@ -819,8 +820,8 @@ proc sc_barcodes_job args {
 			set fb [gzopen $dep2]
 			set header [tsv_open $fb]
 			if {$header ne {id barcode umi start strand polyA}} {error "wrong header for file $dep2"}
-			set fqo [wgzopen $target]
-			set fio [wgzopen $target2]
+			set fqo [wgzopen $temptarget]
+			set fio [wgzopen $temptarget2]
 			puts $fio [join {id cellbarcode umi oribarcode start strand polyA} \t]
 			while 1 {
 				set fbread [gets $fb line]
@@ -864,6 +865,8 @@ proc sc_barcodes_job args {
 			}
 			gzclose $fb
 			gzclose $fqo ; gzclose $fio
+			file rename $temptarget $target
+			file rename $temptarget2 $target2
 		}
 	}
 }
