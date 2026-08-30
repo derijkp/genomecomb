@@ -788,8 +788,8 @@ proc sc_barcodes_job args {
 			ref fastq resultdir
 		} -procs {
 		} -code {
-			set temptarget [filetemp $target]
-			set temptarget2 [filetemp $target2]
+			set temptarget [filetemp_ext $target]
+			set temptarget2 [filetemp_ext $target2]
 			#
 			# load barcodematching
 			unset -nocomplain a
@@ -865,8 +865,8 @@ proc sc_barcodes_job args {
 			}
 			gzclose $fb
 			gzclose $fqo ; gzclose $fio
-			file rename $temptarget $target
-			file rename $temptarget2 $target2
+			result_rename $temptarget $target
+			result_rename $temptarget2 $target2
 		}
 	}
 }
