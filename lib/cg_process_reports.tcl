@@ -649,9 +649,13 @@ proc process_reports_job {args} {
 		set target $sampledir/reports/report_predictgender-$sample.tsv
 		set varfile [lindex [jobglob -checkcompressed 1 $sampledir/var-*[file_rootname $resultbamfile].tsv] 0]
 		set indexfile $resultbamfile.[indexext $resultbamfile]
-		job predictgender-[file_rootname $resultbamfile] -optional 1 -deps {$resultbamfile $indexfile ($varfile)} -vars {resultbamfile dbdir sampledir} -targets {$target} -code {
-			analysisinfo_write $dep $target predictgender_tool genomecomb predictgender_version [version genomecomb]
-			cg predictgender -dbdir $dbdir $resultbamfile $target
+		if {![file exists [gzfile $dbdir/extra/reg_*_pseudoautosomal.tsv]]} {
+			puts stderr "warning: cannot predict gender: no pseudoautosomal regions found ($dbdir/extra/reg_*_pseudoautosomal.tsv*)"
+		} else {
+			job predictgender-[file_rootname $resultbamfile] -optional 1 -deps {$resultbamfile $indexfile ($varfile)} -vars {resultbamfile dbdir sampledir} -targets {$target} -code {
+				analysisinfo_write $dep $target predictgender_tool genomecomb predictgender_version [version genomecomb]
+				cg predictgender -dbdir $dbdir $resultbamfile $target
+			}
 		}
 	}
 	set fastqfiles [bsort [jobglob \
