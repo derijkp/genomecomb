@@ -186,6 +186,7 @@ proc count_qorts_job {args} {
 		file delete -force $qortsdir.temp
 		catch_exec java -Xmx8G -XX:ParallelGCThreads=1 -jar $jar QC \
 			--generatePlots \
+			--maxPhredScore 50 \
 			--addFunctions $addfunctions \
 			--flatgff $flatgfffile \
 			{*}$extraopts \
