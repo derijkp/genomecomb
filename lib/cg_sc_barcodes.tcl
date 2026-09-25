@@ -338,7 +338,7 @@ proc sc_checkbarcodes {whitelist resultfile {field cellbarcode}} {
 			incr other
 		}
 	}
-	return "valid\t$valid\nother\t$other"
+	return "valid\t$valid\t[expr {100.0*$valid/($valid+$other)}]\nother\t$other\t[expr {100.0*$other/($valid+$other)}]"
 }
 
 proc sc_barcodes_job args {
