@@ -15,6 +15,10 @@ proc validate_map_star {refseq preset} {
 	refseq_star $refseq $preset
 }
 
+proc log2 {x} {
+	expr {log($x) / log(2)}
+}
+
 proc refseq_star_job {refseq {gtffile {}} {threads 4}} {
 	upvar job_logdir job_logdir
 	set refseq [refseq $refseq]
@@ -42,11 +46,14 @@ proc refseq_star_job {refseq {gtffile {}} {threads 4}} {
 		if {$gtffile ne ""} {
 			lappend extraopts --sjdbGTFfile $gtffile
 		}
+		set genomesize [lindex [cg select -hp {contig nrbases index basesperline bytesperline} -g all -gc sum(nrbases) [refseq $refseq].fai] end]
+		set genomeSAindexNbases [expr {min(14,int([log2 $genomesize]/2 - 1))}]
 		set temp [catch_exec STAR \
 			--runMode genomeGenerate \
 			--genomeFastaFiles $refseq \
 			--genomeDir $starrefseq.temp \
 			--runThreadN $threads \
+			--genomeSAindexNbases $genomeSAindexNbases \
 			{*}$extraopts \
 		]
 		if {[regexp {loaded/built the index for 0 target sequence\(s\)} $temp]} {
