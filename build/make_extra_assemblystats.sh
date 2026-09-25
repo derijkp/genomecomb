@@ -49,6 +49,10 @@ set -x
 yuminstall git
 yuminstall wget
 yuminstall cmake
+yuminstall devtoolset-9
+# use source instead of scl enable so it can run in a script
+# scl enable devtoolset-9 bash
+source /opt/rh/devtoolset-9/enable
 
 function download {
     cd /build
@@ -88,7 +92,8 @@ make test
 
 cp -af ./assembly-stats /build/assembly-stats-$assembly_statsversion-$arch
 cd /build
-ln -s assembly-stats-$assembly_statsversion-$arch assembly-stats
+rm assembly-stats
+ln -sf assembly-stats-$assembly_statsversion-$arch assembly-stats
 
 echo "Finished building $builddir/assembly-stats-$assembly_statsversion-$arch"
 
