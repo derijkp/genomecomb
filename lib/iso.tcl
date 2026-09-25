@@ -35,6 +35,41 @@ proc gene_name {chromosome strand begin end} {
 	return novelg_${chromosome}_[get ::_gene_name_strandnamea($strand) $strand]_${begin}_${end}
 }
 
+proc iso_sc_postprocess_job {sampledir sc_filters refseq reftranscripts organelles sc_expectedcells sc_celltypers cellmarkerfile tissue} {
+	upvar job_logdir job_logdir
+	set sampledir [file_absolute $sampledir]
+	# singlecell (if basic files is present)
+	set scgenefiles [jobgzfiles $sampledir/sc_gene_counts_raw-*.tsv]
+	foreach scgenefile $scgenefiles {
+		set scisoformfile [file dir $scgenefile]/[regsub ^sc_gene_counts_raw- [file tail $scgenefile] sc_isoform_counts_raw-]
+		if {![jobfileexists $scisoformfile]} continue
+		foreach sc_filter $sc_filters {
+			if {![auto_load sc_filter_${sc_filter}_job]} {
+				error "sc_filter $sc_filter not supported"
+			}
+			# validate_sc_filter $sc_filter $refseq $reftranscripts $organelles
+			sc_filter_${sc_filter}_job \
+				-reftranscripts $reftranscripts \
+				-organelles $organelles \
+				$scgenefile $scisoformfile $sc_expectedcells
+		}
+	}
+	set scgenefiles [jobgzfiles $sampledir/sc_gene_counts_filtered-*.tsv]
+	foreach scgenefile $scgenefiles {
+		set scisoformfile [file dir $scgenefile]/[regsub ^sc_gene_counts_filtered- [file tail $scgenefile] sc_isoform_counts_filtered-]
+		if {![jobfileexists $scisoformfile]} continue
+		foreach sc_celltyper $sc_celltypers {
+			if {![auto_load sc_celltyper_${sc_celltyper}_job]} {
+				error "sc_celltyper $sc_celltyper not supported"
+			}
+			# validate_sc_celltyper $sc_celltyper $cellmarkerfile $tissue
+			sc_celltyper_${sc_celltyper}_job -cellmarkerfile $cellmarkerfile -tissue $tissue $scgenefile $scisoformfile
+		}
+	}
+	#calculate reports
+	scywalker_report_job $sampledir $refseq
+}
+
 proc iso_combine_job {projectdir isocaller {iso_match {}}} {
 	upvar job_logdir job_logdir
 	# combined analysis

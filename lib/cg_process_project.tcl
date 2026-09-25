@@ -556,6 +556,12 @@ proc process_project_job {args} {
 			-dbdir $dbdir \
 			-cleanup $cleanup \
 			$destdir
+		if {$singlecell ne ""} {
+			foreach sample $samples {
+				putslog "Processing sample $sample"
+				iso_sc_postprocess_job $sampledir/$sample $sc_filters $refseq $reftranscripts $organelles $sc_expectedcells $sc_celltypers $cellmarkerfile $tissue
+			}
+		}
 	}
 	list $todo(var)
 }
