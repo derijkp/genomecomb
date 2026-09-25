@@ -138,7 +138,7 @@ proc count_qorts_job {args} {
 	job_logfile $resultdir/count_qorts_$root $resultdir $cmdline \
 		{*}[versions qorts os]
 	#
-	job qorts-$root -deps {
+	job qorts-$root -mem 8G -deps {
 		$bamfile
 		$gtffile
 		$refseq

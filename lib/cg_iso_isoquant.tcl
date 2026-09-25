@@ -2052,7 +2052,7 @@ proc iso_isoquant_job {args} {
 			set target2 $workdir/sc_isoform_counts_long/sc_isoform_counts_long-$root-$region.tsv.zst
 			lappend sc_gene_counts_files $target
 			lappend sc_iso_counts_files $target2
-			job isquant_sc_count-$region-$root \
+			job isquant_sc_count-$region-$root -mem 5G \
 			-skip [list sc_gene_counts_raw-${root}.tsv.zst sc_isoform_counts_raw-${root}.tsv.zst] \
 			-deps {
 				$readfile $genefile $isofile $sampledir/reads_per_cell_raw.tsv

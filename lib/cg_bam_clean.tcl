@@ -174,7 +174,12 @@ proc bam_clean_job {args} {
 		}
 		if {[llength $pipe]} {lappend pipe |}
 		set realign [methods_realign $realign]
-		if {$realign eq "gatk"} {set realignm gatk3} else {set realignm $realign}
+		if {$realign eq "gatk"} {
+			set mem 10
+			set realignm gatk3
+		} else {
+			set realignm $realign
+		}
 		if {$realign eq "gatk3"} {set mem 24}
 		lappend addanalysisinfo realign $realign realign_version [version $realignm]
 		lappend pipe cg realign -stack $stack -method $realign -regionfile $regionfile -refseq $refseq \

@@ -25,7 +25,7 @@ proc sc_filter_default_job {args} {
 	set scgenefile10x [file root [gzroot $scgenefile]].10x
 	set scisoformfile10x [file root [gzroot $scisoformfile]].weighed_count.10x
 	set outfile [file root [gzroot $scgenefile]].rds
-	job sc_filter_default_scgenefile10x-$rootname -deps {
+	job sc_filter_default_scgenefile10x-$rootname -mem 5G -deps {
 		$scgenefile
 	} -targets {
 		$scgenefile10x
@@ -35,7 +35,7 @@ proc sc_filter_default_job {args} {
 		cg tsv210x $scgenefile $scgenefile10x.temp
 		file rename $scgenefile10x.temp $scgenefile10x
 	}
-	job sc_filter_default_scisoformfile10x-$rootname -deps {
+	job sc_filter_default_scisoformfile10x-$rootname -mem 5G -deps {
 		$scisoformfile
 	} -targets {
 		$scisoformfile10x
