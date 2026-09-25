@@ -92,6 +92,7 @@ proc iso_joint_job {args} {
 	set iso_joint {}
 	set iso_joint_min 2
 	set iso_match {}
+	set rDNA {}
 	set addumis 0
 	set dbdir {}
 	set threads 2
@@ -110,6 +111,9 @@ proc iso_joint_job {args} {
 		}
 		-iso_match {
 			set iso_match $value
+		}
+		-rDNA {
+			set rDNA $value
 		}
 		-addumis {
 			set addumis $value
@@ -180,6 +184,7 @@ proc iso_joint_job {args} {
 			iso_${baseisocaller}_job \
 				-reftranscripts $ref \
 				{*}$options \
+				-rDNA $rDNA \
 				-addumis $addumis \
 				-cleanup $cleanup \
 				-distrreg $distrreg -threads $threads \
