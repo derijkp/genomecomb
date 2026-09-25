@@ -328,6 +328,7 @@ proc process_project_job {args} {
 	}
 	set adapterfile [adapterfile $adapterfile]
 	set experimentname [file tail $destdir]
+	set rDNA [getrDNA $dbdir $rDNA]
 	if {[file pathtype $optionsfile] ne "absolute"} {
 		set optionsfile [file join $destdir $optionsfile]
 	}
@@ -482,7 +483,7 @@ proc process_project_job {args} {
 				if {$jobsample > 1} {
 					cg process_sample -stack 1 -v 2 -shadowdir [get ::env(SHADOWDIR) {}] -d $jobsample {*}$sampleargs $dir >@ stdout 2>@ stderr
 				} else {
-					cg process_sample -stack 1 -v 2 {*}$sampleargs $dir >@ stdout 2>@ stderr
+					cg process_sample -stack 1 -v 2 -shadowdir [get ::env(SHADOWDIR) {}] {*}$sampleargs $dir >@ stdout 2>@ stderr
 				}
 			}
 		}
@@ -548,6 +549,7 @@ proc process_project_job {args} {
 			-iso_joint $iso_joint \
 			-iso_joint_min $iso_joint_min \
 			-iso_match $iso_match \
+			-rDNA $rDNA \
 			-addumis $useaddumis \
 			-threads $threads \
 			-distrreg $distrreg \
