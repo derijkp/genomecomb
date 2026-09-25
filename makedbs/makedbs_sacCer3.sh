@@ -30,7 +30,7 @@ set dbsnpversion {}
 set refSeqFuncElemsurl https://ftp.ncbi.nlm.nih.gov/genomes/refseq/vertebrate_mammalian/Homo_sapiens/annotation_releases/110/GCF_000001405.40_GRCh38.p14/GCF_000001405.40_GRCh38.p14_genomic.gff.gz
 set mirbase {}
 set regionsdb_collapse {
-	cytoBand microsat rmsk simpleRepeat oreganno
+	microsat simpleRepeat oreganno
 	sgdOther
 	phastConsElements7way
 }
@@ -42,7 +42,6 @@ set regionsdb_join {
 # extra : place in the extra dir instead of in base annotation dir
 # reg : make a region file from it (in extra)
 set genesdb [list \
-	{refGene int reg} \
 	{ncbiRefSeq extra int reg} \
 	{sgdGene extra reg} \
 	{ensGene extra int reg} \
@@ -51,6 +50,8 @@ set genesdb [list \
 
 # extra settings
 # --------------
+set transcriptsurl https://ftp.ensembl.org/pub/release-116/gtf/saccharomyces_cerevisiae/Saccharomyces_cerevisiae.R64-1-1.63.gtf.gz
+set transcriptsgtf extra/gene_sacCer3_ensGene.gtf
 
 # prepare
 # =======
@@ -97,6 +98,8 @@ makerefdb_job \
 	-refSeqFuncElemsurl $refSeqFuncElemsurl \
 	-genesdb $genesdb \
 	-mirbase $mirbase \
+	-transcriptsurl $transcriptsurl \
+	-transcriptsgtf $transcriptsgtf \
 	-webcache $webcache \
 	$dest/$build
 
