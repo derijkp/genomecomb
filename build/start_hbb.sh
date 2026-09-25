@@ -18,6 +18,161 @@
 # Also make sure you have permission to use docker
 # sudo usermod -a -G docker $USER
 
+# centos6 eol
+# ===========
+
+function centos6_eol {
+cat > "/tmp/centos6_eol" <<'CENTOS6_EOL_EOF'
+#!/bin/bash
+set -e
+
+REPO_DIR=/etc/yum.repos.d
+BACKUP="${REPO_DIR}/backup-$(date +%Y%m%d-%H%M%S)"
+
+echo "Backing up existing repository configuration to $BACKUP"
+mkdir -p "$BACKUP"
+cp -a "$REPO_DIR"/*.repo "$BACKUP/" 2>/dev/null || true
+
+echo "Writing CentOS base repositories..."
+
+cat > "$REPO_DIR/CentOS-Base.repo" <<'EOF'
+[base]
+name=CentOS-6.10 - Base
+failovermethod=priority
+baseurl=https://mirror.nforce.com/pub/linux/CentOS-vault/6.10/os/$basearch/
+        https://mirrors.vcea.wsu.edu/centos-vault/6.10/os/$basearch/
+        https://mirror.sg.gs/centos-vault/6.10/os/$basearch/
+        https://vault.centos.org/centos/6.10/os/$basearch/
+enabled=1
+gpgcheck=1
+gpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-CentOS-6
+metadata_expire=never
+
+[updates]
+name=CentOS-6.10 - Updates
+failovermethod=priority
+baseurl=https://mirror.nforce.com/pub/linux/CentOS-vault/6.10/updates/$basearch/
+        https://mirrors.vcea.wsu.edu/centos-vault/6.10/updates/$basearch/
+        https://mirror.sg.gs/centos-vault/6.10/updates/$basearch/
+        https://vault.centos.org/centos/6.10/updates/$basearch/
+enabled=1
+gpgcheck=1
+gpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-CentOS-6
+metadata_expire=never
+
+[extras]
+name=CentOS-6.10 - Extras
+failovermethod=priority
+baseurl=https://mirror.nforce.com/pub/linux/CentOS-vault/6.10/extras/$basearch/
+        https://mirrors.vcea.wsu.edu/centos-vault/6.10/extras/$basearch/
+        https://mirror.sg.gs/centos-vault/6.10/extras/$basearch/
+        https://vault.centos.org/centos/6.10/extras/$basearch/
+enabled=1
+gpgcheck=1
+gpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-CentOS-6
+metadata_expire=never
+EOF
+
+
+echo "Writing EPEL repository..."
+
+cat > "$REPO_DIR/epel.repo" <<'EOF'
+[epel]
+name=Extra Packages for Enterprise Linux 6 - $basearch
+failovermethod=priority
+baseurl=https://mirror.math.princeton.edu/pub/fedora-archive/epel/6/$basearch/
+        https://mirror.yandex.ru/epel-archive/6/$basearch/
+        https://mirrors.aliyun.com/epel-archive/6/$basearch/
+enabled=1
+gpgcheck=1
+gpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-EPEL-6
+metadata_expire=never
+EOF
+
+
+echo "Writing SCLo repositories..."
+
+cat > "$REPO_DIR/CentOS-SCLo-scl.repo" <<'EOF'
+[centos-sclo-sclo]
+name=CentOS-6.10 - SCLo sclo
+failovermethod=priority
+baseurl=https://mirror.nforce.com/pub/linux/CentOS-vault/6.10/sclo/$basearch/sclo/
+        https://mirrors.vcea.wsu.edu/centos-vault/6.10/sclo/$basearch/sclo/
+        https://mirror.sg.gs/centos-vault/6.10/sclo/$basearch/sclo/
+        https://vault.centos.org/centos/6.10/sclo/$basearch/sclo/
+enabled=1
+gpgcheck=1
+gpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-CentOS-SIG-SCLo
+metadata_expire=never
+EOF
+
+
+cat > "$REPO_DIR/CentOS-SCLo-scl-rh.repo" <<'EOF'
+[centos-sclo-rh]
+name=CentOS-6.10 - SCLo rh
+failovermethod=priority
+baseurl=https://mirror.nforce.com/pub/linux/CentOS-vault/6.10/sclo/$basearch/rh/
+        https://mirrors.vcea.wsu.edu/centos-vault/6.10/sclo/$basearch/rh/
+        https://mirror.sg.gs/centos-vault/6.10/sclo/$basearch/rh/
+        https://vault.centos.org/centos/6.10/sclo/$basearch/rh/
+enabled=1
+gpgcheck=1
+gpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-CentOS-SIG-SCLo
+metadata_expire=never
+EOF
+
+
+echo "Disabling old/duplicate repository files..."
+
+# The four files above are the only repo files we want active.
+# Move other .repo files out of the way.
+for f in "$REPO_DIR"/*.repo; do
+    case "$f" in
+        "$REPO_DIR/CentOS-Base.repo"|\
+        "$REPO_DIR/epel.repo"|\
+        "$REPO_DIR/CentOS-SCLo-scl.repo"|\
+        "$REPO_DIR/CentOS-SCLo-scl-rh.repo")
+            ;;
+        *)
+            echo "  disabling $f"
+            mv "$f" "$BACKUP/"
+            ;;
+    esac
+done
+
+
+echo "Configuring yum retries..."
+
+# Keep an existing yum.conf rather than replacing it.
+if grep -q '^retries=' /etc/yum.conf; then
+    sed -i 's/^retries=.*/retries=10/' /etc/yum.conf
+else
+    sed -i '/^\[main\]/a retries=10' /etc/yum.conf
+fi
+
+if grep -q '^timeout=' /etc/yum.conf; then
+    sed -i 's/^timeout=.*/timeout=30/' /etc/yum.conf
+else
+    sed -i '/^\[main\]/a timeout=30' /etc/yum.conf
+fi
+
+
+echo "Cleaning yum cache..."
+yum clean all
+
+echo "Rebuilding yum metadata..."
+yum makecache
+
+echo
+echo "Done."
+echo
+echo "Repository configuration:"
+yum repolist
+CENTOS6_EOL_EOF
+
+chmod ug+x /tmp/centos6_eol
+}
+
 # Prepare and start docker with Holy Build box
 # ============================================
 
@@ -110,8 +265,8 @@ if [ "$1" = "stage2" ] ; then
 	if [ "$arch" = linux-ix86 ] ; then
 		rm -f /etc/yum.repos.d/phusion_centos-6-scl-i386.repo
 		echo "change repos to vault"
-		curl https://www.getpagespeed.com/files/centos6-eol.repo --output /etc/yum.repos.d/CentOS-Base.repo
-		curl https://www.getpagespeed.com/files/centos6-epel-eol.repo --output /etc/yum.repos.d/epel.repo
+#		curl https://www.getpagespeed.com/files/centos6-eol.repo --output /etc/yum.repos.d/CentOS-Base.repo
+#		curl https://www.getpagespeed.com/files/centos6-epel-eol.repo --output /etc/yum.repos.d/epel.repo
 		if ! rpm --quiet --query yum-plugin-ovl; then
 			yum install -q -y yum-plugin-ovl
 		fi
@@ -120,6 +275,10 @@ if [ "$1" = "stage2" ] ; then
 		# move epel access to archive
 		# sed -i 's|^mirrorlist=|#mirrorlist=|' /etc/yum.repos.d/epel.repo
 #		sed -i 's|^mirrorlist=|#mirrorlist=|;s|^baseurl=.*|baseurl=http://mirror.math.princeton.edu/pub/fedora-archive/epel/6/$basearch|' /etc/yum.repos.d/epel.repo
+		centos6_eol
+		echo "Installing archive repos for centos6_eol"
+		/tmp/centos6_eol
+		echo "Installed archive repos for centos6_eol"
 		yum clean all
 		yum makecache
 	fi
@@ -147,29 +306,34 @@ function yuminstall {
 	fi
 }
 
-# centos 6 is EOL, moved to vault: adapt the repos
+## centos 6 is EOL, moved to vault: adapt the repos
+
 if [ "$arch" = "linux-ix86" ] ; 	then
-
-rm -f /etc/yum.repos.d/phusion_centos-6-scl-i386.repo
-if ! cat /etc/yum.repos.d/CentOS-Base.repo | grep --quiet vault; then
-	echo "change repos to vault"
-	curl https://www.getpagespeed.com/files/centos6-eol.repo --output /etc/yum.repos.d/CentOS-Base.repo
-	curl https://www.getpagespeed.com/files/centos6-epel-eol.repo --output /etc/yum.repos.d/epel.repo
+	centos6_eol
+	#sudo /tmp/centos6_eol
 fi
-
-
-else
-
-if ! cat /etc/yum.repos.d/CentOS-Base.repo | grep --quiet vault; then
-	echo "change repos to vault"
-	sudo curl https://www.getpagespeed.com/files/centos6-eol.repo --output /etc/yum.repos.d/CentOS-Base.repo
-	sudo curl https://www.getpagespeed.com/files/centos6-epel-eol.repo --output /etc/yum.repos.d/epel.repo
-	sudo curl https://www.getpagespeed.com/files/centos6-scl-eol.repo --output /etc/yum.repos.d/CentOS-SCLo-scl.repo
-	sudo curl https://www.getpagespeed.com/files/centos6-scl-rh-eol.repo --output /etc/yum.repos.d/CentOS-SCLo-scl-rh.repo
-fi
-
-fi
-# endof: centos 6 is EOL, moved to vault: adapt the repos
+#if [ "$arch" = "linux-ix86" ] ; 	then
+#
+#rm -f /etc/yum.repos.d/phusion_centos-6-scl-i386.repo
+#if ! cat /etc/yum.repos.d/CentOS-Base.repo | grep --quiet vault; then
+#	echo "change repos to vault"
+#	curl https://www.getpagespeed.com/files/centos6-eol.repo --output /etc/yum.repos.d/CentOS-Base.repo
+#	curl https://www.getpagespeed.com/files/centos6-epel-eol.repo --output /etc/yum.repos.d/epel.repo
+#fi
+#
+#
+#else
+#
+#if ! cat /etc/yum.repos.d/CentOS-Base.repo | grep --quiet vault; then
+#	echo "change repos to vault"
+#	sudo curl https://www.getpagespeed.com/files/centos6-eol.repo --output /etc/yum.repos.d/CentOS-Base.repo
+#	sudo curl https://www.getpagespeed.com/files/centos6-epel-eol.repo --output /etc/yum.repos.d/epel.repo
+#	sudo curl https://www.getpagespeed.com/files/centos6-scl-eol.repo --output /etc/yum.repos.d/CentOS-SCLo-scl.repo
+#	sudo curl https://www.getpagespeed.com/files/centos6-scl-rh-eol.repo --output /etc/yum.repos.d/CentOS-SCLo-scl-rh.repo
+#fi
+#
+#fi
+## endof: centos 6 is EOL, moved to vault: adapt the repos
 
 file=$2
 # install yuminstall and env vars in .bashrc so it will be available if the new shell is started
