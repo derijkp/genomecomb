@@ -4,11 +4,13 @@
 # this file, and for a DISCLAIMER OF ALL WARRANTIES.
 #
 
+# use result_rename for workflows where you want all linked indexes etc. to also be renamed, 
+# but time does not need to be kept
 proc file_rename {file newfile} {
 	set time [file_mtime $file]
 	if {$newfile eq $file} return
 	puts "$file -> $newfile"
-	file rename $file $newfile
+	file rename -force $file $newfile
 	if {[catch {file mtime $newfile $time}]} {
 		exec touch -h -d [clock format $time] $newfile
 	}
