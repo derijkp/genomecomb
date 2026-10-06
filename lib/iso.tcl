@@ -182,9 +182,10 @@ proc iso_joint_job {args} {
 		} -vars {
 			source ref reftranscripts iso_joint_min
 		} -code {
+			# make joint reference
 			cg select -overwrite 1 -q "acount(\$counts_weighed > 2) > $iso_joint_min" $source $ref.temp
-			tsv_makeregular $ref.temp $ref.temp1 {}
-			tsv_makeregular $reftranscripts $ref.temp2 {}
+			tsv_makeregular $ref.temp $ref.temp1 {category}
+			tsv_makeregular $reftranscripts $ref.temp2 {category="known"}
 			cg cat -m 1 $ref.temp2 $ref.temp1 | cg select -s - > $ref.temp3
 			set o [open $ref.temp4 w]
 			set f [open $ref.temp3]
@@ -302,6 +303,11 @@ proc iso_write_isoform_counts {targetisoformcountsfile regreftranscripts tcounta
 		}
 		lappend newheader {*}$extrafields
 	}
+	if {"category" in $newheader} {
+		set hascat 1
+	} else {
+		set hascat 0
+	}
 	#
 	if {$comments eq ""} {
 		set comments [deindent {
@@ -337,7 +343,11 @@ proc iso_write_isoform_counts {targetisoformcountsfile regreftranscripts tcounta
 	catch {close $o}
 	set o [wgzopen $targetisoformcountsfile]
 	puts $o $comments
-	puts $o [join $newheader \t]\tcategory\tsize\t[join $fieldsheader \t]
+	if {!$hascat} {
+		puts $o [join $newheader \t]\tcategory\tsize\t[join $fieldsheader \t]
+	} else {
+		puts $o [join $newheader \t]\tsize\t[join $fieldsheader \t]
+	}
 	if {$regreftranscripts ne ""} {
 		set keepoutputa [array get outputa]
 		while 1 {
@@ -358,7 +368,9 @@ proc iso_write_isoform_counts {targetisoformcountsfile regreftranscripts tcounta
 				}
 				set sizea($iso) $size
 			}
-			set resultline [join $line \t]\tknown\t$sizea($iso)
+			set resultline [join $line \t]
+			if {!$hascat} {append resultline \tknown}
+			append resultline \t$sizea($iso)
 			set output 0
 			foreach id $fieldsids {
 				if {![info exists tcounta($iso,$id)]} {
