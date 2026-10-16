@@ -262,120 +262,122 @@ int main(int argc, char *argv[]) {
 		read = DStringGetLine(line1, f1); curpos++;
 		pos1++;
 	}
-	/* init amplicons */
-	DStringSplitTab(line1,10,result1,0,&numfields);
 	DStringAppend(header,"\n");
 	DStringputs(header,stdout);
-	while (1) {
-		DString *key = DStringNew();
-		char *field;
-		int i,other;
-		pos1++;
-		sscanf(result1->data[1].string,"%d",&(flag));
-		sscanf(result1->data[3].string,"%d",&start);
-		parse_cigar(&cigar,result1->data[5].string);
-		start--;
-		end = start + cigar_refsize(&cigar);
-		/* print result */
-		DStringputs(result1->data+2,stdout); /* chromosome/refname */
-		fprintf(stdout,"\t%d\t%d",start,end);
-		fputc('\t',stdout);
-		if (flag & BAM_FREVERSE) {fputc('-',stdout);} else {fputc('+',stdout);}
-		fputc('\t',stdout);
-		DStringputs(result1->data+0,stdout); /* qname */
-		fputc('\t',stdout);
-		qstart = cigar_clipleft(&cigar);
-		fprintf(stdout,"%d",qstart); /* qstart */
-		fputc('\t',stdout);
-		end = qstart + cigar_querysize(&cigar);
-		fprintf(stdout,"%d",end); /* qend */
-		fputc('\t',stdout);
-		DStringputs(result1->data+4,stdout); /* mapq */
-		fputc('\t',stdout);
-		DStringputs(result1->data+6,stdout); /* rnext */
-		fputc('\t',stdout);
-		sscanf(result1->data[7].string,"%d",&start);
-		start--;
-		fprintf(stdout,"%d",start); /* begin2 */
-		fputc('\t',stdout);
-		if (flag & BAM_FMREVERSE) {fputc('-',stdout);} else {fputc('+',stdout);}
-		fputc('\t',stdout);
-		DStringputs(result1->data+8,stdout); /* tlen */
-		fputc('\t',stdout);
-		if (flag & BAM_FPAIRED) {fputc('1',stdout);} else {fputc('0',stdout);}
-		fputc('\t',stdout);
-		if (flag & BAM_FPROPER_PAIR) {fputc('1',stdout);} else {fputc('0',stdout);}
-		fputc('\t',stdout);
-		if (flag & BAM_FUNMAP) {fputc('1',stdout);} else {fputc('0',stdout);}
-		fputc('\t',stdout);
-		if (flag & BAM_FMUNMAP) {fputc('1',stdout);} else {fputc('0',stdout);}
-		fputc('\t',stdout);
-		if (flag & BAM_FREAD1) {fputc('1',stdout);} else if (flag & BAM_FREAD2) {fputc('2',stdout);} else {fputc('0',stdout);}
-		fputc('\t',stdout);
-		if (flag & BAM_FSECONDARY) {fputc('1',stdout);} else {fputc('0',stdout);}
-		fputc('\t',stdout);
-		if (flag & BAM_FQCFAIL) {fputc('1',stdout);} else {fputc('0',stdout);}
-		fputc('\t',stdout);
-		if (flag & BAM_FDUP) {fputc('1',stdout);} else {fputc('0',stdout);}
-		fputc('\t',stdout);
-		if (flag & BAM_FSUPPL) {fputc('1',stdout);} else {fputc('0',stdout);}
-		fputc('\t',stdout);
-		DStringputs(result1->data+5,stdout); /* cigar */
-		fputc('\t',stdout);
-		fprintf(stdout,"%d",result1->data[9].size); /* seqlen */
-		fputc('\t',stdout);
-		DStringputs(result1->data+9,stdout); /* seq */
-		fputc('\t',stdout);
-		DStringputs(result1->data+10,stdout); /* qual */
-		fputc('\t',stdout);
-		cur=result1->data[11].string;
-		i = 1;
-		while (i <= fpos) {
-			DStringSetS(fieldsa->data+i,"",0);
-			i++;
-		}
-		keep = cur;
-		other = 0;
-		while (*cur != '\0') {
-			char *value;
-			void *v = NULL;
-			field = cur;
-			while (*cur != ':' && *cur != '\0') cur++;
-			DStringSetS(key,field,cur-field);
-			if (hashtable != NULL) {
-				v = dstring_hash_get(hashtable,key);
-				/* skip type */
-				if (*cur != '\0') cur++;
-				while (*cur != ':' && *cur != '\0') cur++;
-				if (*cur != '\0') cur++;
-			}
-			/* process value */
-			if (v != NULL) {
-				i = (int)(long int)v;
-				value = cur;
-				while (*cur != '\t' && *cur != '\0') cur++;
-				DStringSetS(fieldsa->data + i,value,cur-value);
-				if (*cur != '\0') cur++;
-			} else {
-				if (other) fputc(' ',stdout);
-				other = 1;
-				cur = keep;
-				while (*cur != '\t' && *cur != '\0') {
-					fputc(*cur,stdout);
-					cur++;
-				}
-				if (*cur != '\0') cur++;
+	if (read != -1) {
+		/* init amplicons */
+		DStringSplitTab(line1,10,result1,0,&numfields);
+		while (1) {
+			DString *key = DStringNew();
+			char *field;
+			int i,other;
+			pos1++;
+			sscanf(result1->data[1].string,"%d",&(flag));
+			sscanf(result1->data[3].string,"%d",&start);
+			parse_cigar(&cigar,result1->data[5].string);
+			start--;
+			end = start + cigar_refsize(&cigar);
+			/* print result */
+			DStringputs(result1->data+2,stdout); /* chromosome/refname */
+			fprintf(stdout,"\t%d\t%d",start,end);
+			fputc('\t',stdout);
+			if (flag & BAM_FREVERSE) {fputc('-',stdout);} else {fputc('+',stdout);}
+			fputc('\t',stdout);
+			DStringputs(result1->data+0,stdout); /* qname */
+			fputc('\t',stdout);
+			qstart = cigar_clipleft(&cigar);
+			fprintf(stdout,"%d",qstart); /* qstart */
+			fputc('\t',stdout);
+			end = qstart + cigar_querysize(&cigar);
+			fprintf(stdout,"%d",end); /* qend */
+			fputc('\t',stdout);
+			DStringputs(result1->data+4,stdout); /* mapq */
+			fputc('\t',stdout);
+			DStringputs(result1->data+6,stdout); /* rnext */
+			fputc('\t',stdout);
+			sscanf(result1->data[7].string,"%d",&start);
+			start--;
+			fprintf(stdout,"%d",start); /* begin2 */
+			fputc('\t',stdout);
+			if (flag & BAM_FMREVERSE) {fputc('-',stdout);} else {fputc('+',stdout);}
+			fputc('\t',stdout);
+			DStringputs(result1->data+8,stdout); /* tlen */
+			fputc('\t',stdout);
+			if (flag & BAM_FPAIRED) {fputc('1',stdout);} else {fputc('0',stdout);}
+			fputc('\t',stdout);
+			if (flag & BAM_FPROPER_PAIR) {fputc('1',stdout);} else {fputc('0',stdout);}
+			fputc('\t',stdout);
+			if (flag & BAM_FUNMAP) {fputc('1',stdout);} else {fputc('0',stdout);}
+			fputc('\t',stdout);
+			if (flag & BAM_FMUNMAP) {fputc('1',stdout);} else {fputc('0',stdout);}
+			fputc('\t',stdout);
+			if (flag & BAM_FREAD1) {fputc('1',stdout);} else if (flag & BAM_FREAD2) {fputc('2',stdout);} else {fputc('0',stdout);}
+			fputc('\t',stdout);
+			if (flag & BAM_FSECONDARY) {fputc('1',stdout);} else {fputc('0',stdout);}
+			fputc('\t',stdout);
+			if (flag & BAM_FQCFAIL) {fputc('1',stdout);} else {fputc('0',stdout);}
+			fputc('\t',stdout);
+			if (flag & BAM_FDUP) {fputc('1',stdout);} else {fputc('0',stdout);}
+			fputc('\t',stdout);
+			if (flag & BAM_FSUPPL) {fputc('1',stdout);} else {fputc('0',stdout);}
+			fputc('\t',stdout);
+			DStringputs(result1->data+5,stdout); /* cigar */
+			fputc('\t',stdout);
+			fprintf(stdout,"%d",result1->data[9].size); /* seqlen */
+			fputc('\t',stdout);
+			DStringputs(result1->data+9,stdout); /* seq */
+			fputc('\t',stdout);
+			DStringputs(result1->data+10,stdout); /* qual */
+			fputc('\t',stdout);
+			cur=result1->data[11].string;
+			i = 1;
+			while (i <= fpos) {
+				DStringSetS(fieldsa->data+i,"",0);
+				i++;
 			}
 			keep = cur;
+			other = 0;
+			while (*cur != '\0') {
+				char *value;
+				void *v = NULL;
+				field = cur;
+				while (*cur != ':' && *cur != '\0') cur++;
+				DStringSetS(key,field,cur-field);
+				if (hashtable != NULL) {
+					v = dstring_hash_get(hashtable,key);
+					/* skip type */
+					if (*cur != '\0') cur++;
+					while (*cur != ':' && *cur != '\0') cur++;
+					if (*cur != '\0') cur++;
+				}
+				/* process value */
+				if (v != NULL) {
+					i = (int)(long int)v;
+					value = cur;
+					while (*cur != '\t' && *cur != '\0') cur++;
+					DStringSetS(fieldsa->data + i,value,cur-value);
+					if (*cur != '\0') cur++;
+				} else {
+					if (other) fputc(' ',stdout);
+					other = 1;
+					cur = keep;
+					while (*cur != '\t' && *cur != '\0') {
+						fputc(*cur,stdout);
+						cur++;
+					}
+					if (*cur != '\0') cur++;
+				}
+				keep = cur;
+			}
+			i = 1;
+			while (i <= fpos) {
+				fputc('\t',stdout);
+				DStringputs(fieldsa->data + i,stdout); /* qual */
+				i++;
+			}
+			fputc('\n',stdout);
+			if (DStringGetTab(line1,f1,10,result1,0,&numfields)) break;
 		}
-		i = 1;
-		while (i <= fpos) {
-			fputc('\t',stdout);
-			DStringputs(fieldsa->data + i,stdout); /* qual */
-			i++;
-		}
-		fputc('\n',stdout);
-		if (DStringGetTab(line1,f1,10,result1,0,&numfields)) break;
 	}
 	FCLOSE(f1);
 	if (line1) {DStringDestroy(line1);}

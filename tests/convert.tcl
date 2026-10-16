@@ -1552,6 +1552,11 @@ test sam2tsv {sam2tsv cases} {
 	exec diff tmp/test.tsv tmp/expected.tsv
 } {}
 
+test sam2tsv {empty sam} {
+	cg sam2tsv data/empty.sam tmp/empty.tsv
+	exec diff tmp/empty.tsv data/empty_bwa.tsv
+} {}
+
 test tsv2sam {tsv2sam} {
 	exec samtools view --no-PG -h data/bwa.bam > tmp/expected.sam
 	cg sam2tsv tmp/expected.sam tmp/bwa.tsv
