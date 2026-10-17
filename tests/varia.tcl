@@ -545,4 +545,15 @@ test analysisinfo_write {analysisinfo_write from empty} {
 test2
 }
 
+test fastq_size {fastq_size} {
+	set result {}
+	lappend result [fastq_size data/expected-pass_group_0.fastq.gz 1]
+	lappend result [fastq_size data/expected-pass_group_0.fastq.gz 100]
+	lappend result [fastq_size data/test-NA19240chr2122_2.fq.zst 1]
+	lappend result [fastq_size data/test-NA19240chr2122_2.fq.zst 1]
+	lappend result [fastq_size data/empty.sam 1]
+	lappend result [catch {fastq_size doesnotexists 1}]
+	set result
+} {1 3 1 1 0 1}
+
 testsummarize
