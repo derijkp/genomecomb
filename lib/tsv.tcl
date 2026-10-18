@@ -160,8 +160,9 @@ proc tsv_makeregular {source resultfile {extra *}} {
 	set makefields {}
 	foreach newfield {chromosome begin end type ref alt strand exonStarts exonEnds cdsStart cdsEnd transcript gene_name geneid} \
 		oldfield $oldfields pos $poss {
-		if {$pos == -1} continue
-		if {$newfield eq $oldfield} {
+		if {$pos == -1} {
+			lappend makefields $newfield=\"\"
+		} elseif {$newfield eq $oldfield} {
 			lappend makefields $oldfield
 		} else {
 			lappend makefields $newfield=\$$oldfield

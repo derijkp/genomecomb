@@ -920,7 +920,7 @@ proc convert_isoquant {isodir destdir sample refseq reggenedb regreftranscripts 
 	set fields [list \
 		counts_iqall-$root iq counts_weighed-$root t counts_unique-$root u counts_strict-$root s \
 		counts_sweighed-$root ts counts_sunique-$root us counts_sstrict-$root ss \
-		counts_aweighed-$root a counts_aunique-$root au counts_astrict-$root as\
+		counts_aweighed-$root a counts_aunique-$root au counts_astrict-$root as \
 	]
 	set o [iso_write_isoform_counts \
 		$targetisoformcountsfile.temp \

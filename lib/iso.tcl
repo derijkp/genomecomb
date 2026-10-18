@@ -274,6 +274,14 @@ proc cigar2exons {cigar begin} {
 	return $regions
 }
 
+# open a "regular" isoform_counts for writing, and already write the data in it from regreftranscripts
+# it takes the basic transcript info from regreftranscripts and adds counts from array $tcountaVar
+# it regularizes the fields:
+# starts with basefields in the given order (with all present), adding extra fields after (given back in newheader)
+# then following fields are added (not in newheader)
+# category is taken from the regreftranscripts if present, otherwise set to "known"
+# size is teken from sizeaVar, or calculated from base data if not present in sizea
+# count fields: data is in tcountaVar, fields parameter gives list of base fieldsnames and id used in tcountaVar
 proc iso_write_isoform_counts {targetisoformcountsfile regreftranscripts tcountaVar newheaderVar
 	{fields {iqall iq weighed t unique u strict s sweighed ts sunique us sstrict ss aweighed a aunique au astrict as}} {sizeaVar {}}
 } {
@@ -291,10 +299,13 @@ proc iso_write_isoform_counts {targetisoformcountsfile regreftranscripts tcounta
 		catch {close $f}
 		set f [gzopen $regreftranscripts]
 		set header [tsv_open $f comments]
+		# get position of category if present: category is handled separately from the rest:
+		# It should always be put at the end, after newheader so it can be added easily later for model isos
+		set categorypos [lsearch $header category]
 		set poss [list_sub [tsv_basicfields $header 14 0] {0 1 2 6 7 8 11 12 13}]
 		foreach {isopos genepos geneidpos} [lrange $poss 6 end] break
 		set remove [list_sub $header $poss]
-		set extrafields [list_lremove $header $remove]
+		set extrafields [list_remove $header {*}$remove category]
 		lappend poss {*}[list_cor $header $extrafields]
 		set temp [list_common $extrafields $basefields]
 		foreach field $temp {
@@ -302,11 +313,6 @@ proc iso_write_isoform_counts {targetisoformcountsfile regreftranscripts tcounta
 			lset extrafields $pos ${field}_ori
 		}
 		lappend newheader {*}$extrafields
-	}
-	if {"category" in $newheader} {
-		set hascat 1
-	} else {
-		set hascat 0
 	}
 	#
 	if {$comments eq ""} {
@@ -343,21 +349,19 @@ proc iso_write_isoform_counts {targetisoformcountsfile regreftranscripts tcounta
 	catch {close $o}
 	set o [wgzopen $targetisoformcountsfile]
 	puts $o $comments
-	if {!$hascat} {
-		puts $o [join $newheader \t]\tcategory\tsize\t[join $fieldsheader \t]
-	} else {
-		puts $o [join $newheader \t]\tsize\t[join $fieldsheader \t]
-	}
+	puts $o [join $newheader \t]\tcategory\tsize\t[join $fieldsheader \t]
 	if {$regreftranscripts ne ""} {
-		set keepoutputa [array get outputa]
+		# set keepoutputa [array get outputa]
 		while 1 {
 			if {[gets $f line] == -1} break
 			set line [split $line \t]
 			set iso [lindex $line $isopos]
 			if {$iso eq ""} continue
-			if {[info exists outputa($iso)]} {
-				unset outputa($iso)
-			}
+			set category [lindex $line $categorypos]
+			if {$category eq ""} {set category known}
+#			if {[info exists outputa($iso)]} {
+#				unset outputa($iso)
+#			}
 			# set geneid [lindex $line $geneidpos]
 			set line [list_sub $line $poss]
 			if {![info exists sizea($iso)]} {
@@ -369,7 +373,7 @@ proc iso_write_isoform_counts {targetisoformcountsfile regreftranscripts tcounta
 				set sizea($iso) $size
 			}
 			set resultline [join $line \t]
-			if {!$hascat} {append resultline \tknown}
+			append resultline \t$category
 			append resultline \t$sizea($iso)
 			set output 0
 			foreach id $fieldsids {
