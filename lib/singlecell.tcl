@@ -4,7 +4,7 @@ proc sc_pre_job {args} {
 	} {fastqdir sampledir} 1 2 {
 		creates summary files needed for further sc processing (if not there already)
 	}
-	set fastqfiles [gzfiles $fastqdir/*.fq $fastqdir/*.fastq $fastqdir/*.bam $fastqdir/*.cram $fastqdir/*.sam]
+	set fastqfiles [jobgzfiles $fastqdir/*.fq $fastqdir/*.fastq $fastqdir/*.bam $fastqdir/*.cram $fastqdir/*.sam]
 	set sample [file tail $sampledir]
 	job singlecell_pre-$sample \
 	-deps $fastqfiles \
