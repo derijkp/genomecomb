@@ -64,11 +64,11 @@ proc cg_install {args} {
 		AnnotSV	bin	https://genomecomb.bioinf.be/download/extra/AnnotSV-3.5.10-linux-x86_64.tar.gz
 		somalier	bin	https://github.com/brentp/somalier/releases/download/v0.3.3/somalier
 
-		ont	preset	{minimap2 sniffles cutesv clair3 modkit}
-		ontr	preset	{minimap2 isoquant clair3}
-		srs	preset	{gatk gatk3 picard java-1.8 strelka manta lumpy java}
-		rseq	preset	{star qorts gatk gatk3 java}
-		scywalker	preset	{minimap2 isoquant dirR}
+		ont	preset	{minimap2 sniffles cutesv clair3 modkit somalier}
+		ontr	preset	{minimap2 isoquant clair3 somalier}
+		srs	preset	{gatk gatk3 picard java-1.8 strelka manta lumpy java somalier}
+		rseq	preset	{star qorts gatk gatk3 java somalier}
+		scywalker	preset	{minimap2 isoquant dirR somalier}
 	} {
 		set typea($item) $type
 		set urla($item) $url
