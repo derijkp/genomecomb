@@ -895,7 +895,7 @@ proc set_job_logdir {{logdir {}}} {
 
 proc job_logname {job_logdir name} {
 	set name [string_change $name {/ __ : _ \" _ \' _}]
-	set name [shorten_filename $name]
+	set name [shorten_jobfilename $name]
 	return [file_absolute $job_logdir/$name]
 }
 
@@ -1728,8 +1728,10 @@ proc job_relfile2name {prefix file {maxsize 247}} {
 	return $prefix[string range $filepart $start end]
 }
 
+package require md5
+
 # This is used default in proc job to limit maxsize (for when job_relfile2name was not used)
-proc shorten_filename {filename {maxsize 251}} {
+proc shorten_jobfilename {filename {maxsize 251} {insert 99}} {
 	set tail [file tail $filename]
 	set size [string length $tail]
 	if {$size <= $maxsize} {return $filename}
@@ -1737,12 +1739,19 @@ proc shorten_filename {filename {maxsize 251}} {
 	if {$dir eq "."} {set dir {}} else {set dir $dir/}
 	set pos [string first - $tail]
 	set pos__ [string first __ $tail]
-	if {$pos__ < $pos} {set pos [expr {$pos__ - 1}]}
-	set prefix [string range $tail 0 $pos]
-	set post [string range $tail [expr {$pos+1}] end]
-	set size [string length $post]
-	set start [expr {$size  - ($maxsize - [string length $prefix])}]
-	return $dir$prefix[string range $post $start end]
+	if {$pos__ != -1 && $pos__ < $pos} {set pos [expr {$pos__ - 1}]}
+	if {$pos > $insert} {
+		if {$pos < [expr {$maxsize-30}]} {
+			set insert [expr {$pos+20}]
+		} elseif {$pos < [expr {$maxsize-16}]} {
+			set insert $pos
+		}
+	}
+	# add in an md5 hash of original to avoid collisions with other shortened filenames
+	set endstart [expr {$insert + [string length $tail] - $maxsize + 16}]
+	set md5 [string range [md5::md5 -hex $tail] 0 12]
+	set newtail [string range $tail 0 $insert]^$md5^[string range $tail $endstart end]
+	return $dir$newtail
 }
 
 proc clean_cmdline {args} {

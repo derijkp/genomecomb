@@ -230,7 +230,8 @@ proc close f {
 }
 
 package require md5
-
+# general filename shorten
+# shorten_jobfilename also exists specifically for shortening job filenames
 proc shorten {filename {maxsize 234} {insert 99}} {
 	set tail [file tail $filename]
 	if {[string length $tail] <= $maxsize} {
