@@ -232,7 +232,7 @@ proc sc_pseudobulk_job {args} {
 		gzclose $o
 		gzclose $f
 		set temppb_isoformfile2 $pb_isoformfile.temp2[gzext $pb_isoformfile]
-		cg select -s - $temppb_isoformfile $temppb_isoformfile2
+		cg select -s - -overwrite 1 $temppb_isoformfile $temppb_isoformfile2
 		file delete $temppb_isoformfile
 		#
 		set o [wgzopen [gzroot $pb_isoformfile].colinfo]
