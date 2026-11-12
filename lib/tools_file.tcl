@@ -82,6 +82,7 @@ proc filetemp {file {write 1} {ext 0}} {
 		while {[file exists $file.temp.$num$ext]} {incr num}
 		set result $file.temp.$num$ext
 	}
+	set result [shorten $result]
 	if {$write} {file_write $result {}}
 	return $result
 }
