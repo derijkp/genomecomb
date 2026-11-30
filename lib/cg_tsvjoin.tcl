@@ -159,7 +159,6 @@ proc cg_tsvjoin {args} {
 				if {[loc_compare $previd1 $id2] != 0} break
 				lappend matching2 [list_sub $line2 -exclude $poss2]
 			}
-			putsvars matching1 matching2
 			foreach l1 $matching1 {
 				foreach l2 $matching2 {
 					puts $o [join $l1 \t]\t[join $l2 \t]
