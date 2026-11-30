@@ -14,7 +14,7 @@ proc cg_tsvjoin_next {file f idfields poss previdVar prevlineVar idVar lineVar} 
 	set previd $id
 	set prevline $line
 	set r [gets $f line]
-	if {$r < -1} {return $r}
+	if {$r < 0} {return $r}
 	set line [split $line \t]
 	set id [list_sub $line $poss]
 	if {[nat_compare $previd $id] > 0} {
@@ -131,31 +131,38 @@ proc cg_tsvjoin {args} {
 	}
 	puts $o [join $newheader \t]
 	set previd1 {}
-	set line1 [split [gets $f1] \t]
+	set r1 [gets $f1 line1]
+	set line1 [split $line1 \t]
 	set id1 [list_sub $line1 $poss1]
 	set previd2 {}
-	set line2 [split [gets $f2] \t]
+	set r2 [gets $f2 line2]
+	set line2 [split $line2 \t]
 	set id2 [list_sub $line2 $poss2]
 	while 1 {
+		if {$r1 == -1 || $r2 == -1} break
 		# putsvars previd1 prevline1 id1 line1
 		# putsvars previd2 prevline2 id2 line2
 		set c [loc_compare $id1 $id2]
 		if {$c == 0} {
-			puts $o [join $line1 \t]\t[join [list_sub $line2 -exclude $poss2] \t]
-			set r2 [cg_tsvjoin_next $file2 $f2 $idfields2 $poss2 previd2 prevline2 id2 line2]
-			set r1 [cg_tsvjoin_next $file1 $f1 $idfields2 $poss1 previd1 prevline1 id1 line1]
-			if {$r1 == -1 || $r2 == -1} break
+			# gather matching
+			set matching1 [list $line1]
+			set matching2 [list [list_sub $line2 -exclude $poss2]]
 			while 1 {
-				if {[loc_compare $previd1 $id2] == 0} {
-					puts $o [join $prevline1 \t]\t[join [list_sub $line2 -exclude $poss2] \t]
-					set r2 [cg_tsvjoin_next $file2 $f2 $idfields2 $poss2 previd2 prevline2 id2 line2]
-					if {$r2 < -1} break
-				} elseif {[loc_compare $id1 $previd2] == 0} {
-					puts $o [join $line1 \t]\t[join [list_sub $prevline2 -exclude $poss2] \t]
-					set r1 [cg_tsvjoin_next $file1 $f1 $idfields2 $poss1 previd1 prevline1 id1 line1]
-					if {$r1 < -1} break
-				} else {
-					break
+				set r1 [cg_tsvjoin_next $file1 $f1 $idfields2 $poss1 previd1 prevline1 id1 line1]
+				if {$r1 == -1} break
+				if {[loc_compare $previd1 $id1] != 0} break
+				lappend matching1 $line1
+			}
+			while 1 {
+				set r2 [cg_tsvjoin_next $file2 $f2 $idfields2 $poss2 previd2 prevline2 id2 line2]
+				if {$r2 == -1} break
+				if {[loc_compare $previd1 $id2] != 0} break
+				lappend matching2 [list_sub $line2 -exclude $poss2]
+			}
+			putsvars matching1 matching2
+			foreach l1 $matching1 {
+				foreach l2 $matching2 {
+					puts $o [join $l1 \t]\t[join $l2 \t]
 				}
 			}
 		} elseif {$c > 0} {

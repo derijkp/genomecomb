@@ -1181,6 +1181,130 @@ test format {tsvjoin -type full with duplicates, file2 longer} {
 	cg tsvdiff tmp/result.tsv tmp/expected.tsv
 } {}
 
+test format {tsvjoin with duplicates at end with match} {
+	file_write tmp/file1.tsv [deindent {
+		# test 1
+		id	v1
+		id1	a
+		id2	b
+		id3	c
+		id4	d
+		id4	db
+	}]
+	file_write tmp/file2.tsv [deindent {
+		# test 2
+		id	v2
+		id1	1
+		id2	2
+		id2	2b
+		id3	3
+		id4	4
+	}]
+	file_write tmp/expected.tsv [deindent {
+		# test 1
+		id	v1	v2
+		id1	a	1
+		id2	b	2
+		id2	b	2b
+		id3	c	3
+		id4	d	4
+		id4	db	4
+	}]
+	exec cg tsvjoin -stack 1 tmp/file1.tsv tmp/file2.tsv tmp/result.tsv
+	cg tsvdiff tmp/result.tsv tmp/expected.tsv
+} {}
+
+test format {tsvjoin with duplicates at end with match, short} {
+	file_write tmp/file1.tsv [deindent {
+		# test 1
+		id	v1
+		id4	d
+		id4	db
+	}]
+	file_write tmp/file2.tsv [deindent {
+		# test 2
+		id	v2
+		id4	4
+	}]
+	file_write tmp/expected.tsv [deindent {
+		# test 1
+		id	v1	v2
+		id4	d	4
+		id4	db	4
+	}]
+	exec cg tsvjoin -stack 1 tmp/file1.tsv tmp/file2.tsv tmp/result.tsv
+	cg tsvdiff tmp/result.tsv tmp/expected.tsv
+} {}
+
+test format {tsvjoin with duplicates at end (2) with match} {
+	file_write tmp/file1.tsv [deindent {
+		# test 1
+		id	v1
+		id1	a
+		id2	b
+		id3	c
+		id4	d
+	}]
+	file_write tmp/file2.tsv [deindent {
+		# test 2
+		id	v2
+		id1	1
+		id2	2
+		id2	2b
+		id3	3
+		id4	4
+		id4	4b
+	}]
+	file_write tmp/expected.tsv [deindent {
+		# test 1
+		id	v1	v2
+		id1	a	1
+		id2	b	2
+		id2	b	2b
+		id3	c	3
+		id4	d	4
+		id4	d	4b
+	}]
+	exec cg tsvjoin -stack 1 tmp/file1.tsv tmp/file2.tsv tmp/result.tsv
+	cg tsvdiff tmp/result.tsv tmp/expected.tsv
+} {}
+
+test format {tsvjoin with duplicates at end (both) with match} {
+	file_write tmp/file1.tsv [deindent {
+		# test 1
+		id	v1
+		id1	a
+		id2	b
+		id3	c
+		id4	d
+		id4	db
+	}]
+	file_write tmp/file2.tsv [deindent {
+		# test 2
+		id	v2
+		id1	1
+		id2	2
+		id2	2b
+		id3	3
+		id4	4
+		id4	4b
+	}]
+	file_write tmp/expected.tsv [deindent {
+		# test 1
+		id	v1	v2
+		id1	a	1
+		id2	b	2
+		id2	b	2b
+		id3	c	3
+		id4	d	4
+		id4	d	4b
+		id4	db	4
+		id4	db	4b
+	}]
+	exec cg tsvjoin -stack 1 tmp/file1.tsv tmp/file2.tsv tmp/result.tsv
+	cg tsvdiff tmp/result.tsv tmp/expected.tsv
+} {}
+
 test format {tsvjoin unsorted} {
 	write_tab tmp/file1.tsv {
 		id	v1
