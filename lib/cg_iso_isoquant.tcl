@@ -1202,8 +1202,14 @@ proc iso_isoquant_mergeresults {isofiles genefiles readfiles strictpct sample ro
 						}
 					}
 					if {[llength $todo] > 1} {
-						# filter out inconsistent (if there are more consistent)
 						set incs [list_subindex $todo $inconsistencypos]
+						# filter out lines with empty inconsistency (un)
+						set tposs [list_find $incs {}]
+						if {[llength $tposs]} {
+							set todo [list_sub $todo -exclude $tposs]
+							set incs [list_subindex $todo $inconsistencypos]
+						}
+						# filter out inconsistent (if there are more consistent)
 						set incs [lsort -integer [list_remdup $incs]]
 						set inconsistency [lindex $incs 0]
 						if {[llength $incs] > 1 && [llength [list_remove $incs 0 1]]} {
