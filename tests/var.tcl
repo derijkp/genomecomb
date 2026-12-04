@@ -563,9 +563,9 @@ test var {var_longshot distrreg with -hap_bam 1 option with multicontig (contig1
 	# adapt bam
 	set temp [cg sam2tsv ori/longshot_example_data/pacbio_reads_30x.bam]
 	set temp [string_change $temp [list contig2 contig1_a contig3 contig1_b \#@RG\tID:da7e8ec2 \#@SQ\tSN:contig4\tLN:10\n\#@RG\tID:da7e8ec2]]
-	append temp "\ncontig4	1	5	-	test	0	9347	254	*	-1	+	0	0	0	0	0	0	0	0	0	0	4M	9347	AAAA	*	np:i:1 qe:i:9347 qs:i:0 zm:i:0 AS:i:-35299 NM:i:1227 RG:Z:da7e8ec2"
-	append temp "\n*	-1	-1	+	unmapped1	0	3307	0	*	-1	+	0	0	0	1	0	0	0	0	0	0	*	3307	AAAA	@@@@	RG:Z:con603_dCas9_test1_v4.0.11+f1071ce_187408_hg38s rl:i:57"
-	append temp "\n*	-1	-1	+	unmapped2	0	334	0	*	-1	+	0	0	0	1	0	0	0	0	0	0	*	334	AAAC	@@@@	RG:Z:con603_dCas9_test1_v4.0.11+f1071ce_187408_hg38s rl:i:0"
+	append temp "\ncontig4	1	5	-	test	0	9347	0	254	*	-1	+	0	0	0	0	0	0	0	0	0	0	4M	9347	AAAA	*	np:i:1 qe:i:9347 qs:i:0 zm:i:0 AS:i:-35299 NM:i:1227 RG:Z:da7e8ec2"
+	append temp "\n*	-1	-1	+	unmapped1	0	3307	0	0	*	-1	+	0	0	0	1	0	0	0	0	0	0	*	3307	AAAA	@@@@	RG:Z:con603_dCas9_test1_v4.0.11+f1071ce_187408_hg38s rl:i:57"
+	append temp "\n*	-1	-1	+	unmapped2	0	334	0	0	*	-1	+	0	0	0	1	0	0	0	0	0	0	*	334	AAAC	@@@@	RG:Z:con603_dCas9_test1_v4.0.11+f1071ce_187408_hg38s rl:i:0"
 	file_write tmp/longshot_hapbam_multi/temp.tsv $temp
 	cg tsv2bam tmp/longshot_hapbam_multi/temp.tsv tmp/longshot_hapbam_multi/pacbio_reads_30x.bam
 	file delete tmp/longshot_hapbam_multi/temp.tsv

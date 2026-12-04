@@ -9,6 +9,7 @@
 #fields	qname	1	String	Query template NAME
 #fields	qstart	1	String	Start of the alignment in the query (0 based - half open)
 #fields	qend	1	String	End of the alignment in the query (0 based - half open)
+#fields	lefthardclip	1	String	number of left hardclipped bases in query
 #fields	mapquality	1	String	MAPping Quality
 #fields	ref2	1	String	Chromosome/Contig/Reference name of the mate/next read
 #fields	begin2	1	String	Begin of the mate/next read (0 based - half open)
@@ -115,4 +116,4 @@
 #@SQ	SN:chrY	LN:59373566
 #@RG	ID:NA19240m	SM:NA19240m	PL:illumina	PU:NA19240m	LB:solexa-123
 #@PG	ID:bwa	PN:bwa	VN:0.7.15-r1140	CL:bwa mem -t 2 -M -R @RG\tID:NA19240m\tSM:NA19240m\tPL:illumina\tPU:NA19240m\tLB:solexa-123 /data/genomecomb.smalltestdata/refseqtest/hg19/genome_hg19.ifas.bwa/genome_hg19.fa /home/peter/dev/genomecomb/tests/tmp/seq1_R1.fq /home/peter/dev/genomecomb/tests/tmp/seq1_R2.fq
-chromosome	begin	end	strand	qname	qstart	qend	mapquality	ref2	begin2	strand2	tlen	pair	properpair	unmapped	mateunmapped	read	secondary	qcfail	duplicate	supplementary	cigar	seqlen	seq	quality	other
+chromosome	begin	end	strand	qname	qstart	qend	lefthardclip	mapquality	ref2	begin2	strand2	tlen	pair	properpair	unmapped	mateunmapped	read	secondary	qcfail	duplicate	supplementary	cigar	seqlen	seq	quality	other

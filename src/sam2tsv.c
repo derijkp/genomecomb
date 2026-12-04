@@ -166,7 +166,7 @@ int main(int argc, char *argv[]) {
 	size_t read;
 	unsigned int curpos=0, flag;
 	unsigned int numfields,pos1;
-	int start,end,qstart,fpos;
+	int start,end,qstart,lefthardclip,fpos;
 	char *fields = NULL, *cur,*keep;
 	if (argc < 1) {
 		fprintf(stderr,"Format is: sam2tsv ?field? ...\n");
@@ -184,6 +184,7 @@ int main(int argc, char *argv[]) {
 	fprintf(stdout,"#fields	qname	1	String	Query template NAME\n");
 	fprintf(stdout,"#fields	qstart	1	String	Start of the alignment in the query (0 based - half open)\n");
 	fprintf(stdout,"#fields	qend	1	String	End of the alignment in the query (0 based - half open)\n");
+	fprintf(stdout,"#fields	lefthardclip	1	String	number of left hardclipped bases in query\n");
 	fprintf(stdout,"#fields	mapquality	1	String	MAPping Quality\n");
 	fprintf(stdout,"#fields	ref2	1	String	Chromosome/Contig/Reference name of the mate/next read\n");
 	fprintf(stdout,"#fields	begin2	1	String	Begin of the mate/next read (0 based - half open)\n");
@@ -203,7 +204,7 @@ int main(int argc, char *argv[]) {
 	fprintf(stdout,"#fields	seq	1	String	segment sequence.\n");
 	fprintf(stdout,"#fields	quality	1	String	ASCII of base quality plus 33\n");
 	fprintf(stdout,"#fields	other	L	String	\n");
-	header = DStringNewFromChar("chromosome\tbegin\tend\tstrand\tqname\tqstart\tqend\tmapquality\tref2\tbegin2\tstrand2\ttlen\tpair\tproperpair\tunmapped\tmateunmapped\tread\tsecondary\tqcfail\tduplicate\tsupplementary\tcigar\tseqlen\tseq\tquality\tother");
+	header = DStringNewFromChar("chromosome\tbegin\tend\tstrand\tqname\tqstart\tqend\tlefthardclip\tmapquality\tref2\tbegin2\tstrand2\ttlen\tpair\tproperpair\tunmapped\tmateunmapped\tread\tsecondary\tqcfail\tduplicate\tsupplementary\tcigar\tseqlen\tseq\tquality\tother");
 	if (argc == 1) {
 		hashtable = NULL;
 		fpos = 0;
@@ -265,6 +266,8 @@ int main(int argc, char *argv[]) {
 	DStringAppend(header,"\n");
 	DStringputs(header,stdout);
 	if (read != -1) {
+		int *num;
+		char *action;
 		/* init amplicons */
 		DStringSplitTab(line1,10,result1,0,&numfields);
 		while (1) {
@@ -285,11 +288,25 @@ int main(int argc, char *argv[]) {
 			fputc('\t',stdout);
 			DStringputs(result1->data+0,stdout); /* qname */
 			fputc('\t',stdout);
-			qstart = cigar_clipleft(&cigar);
+			/* qstart = cigar_clipleft(&cigar); */
+			num = cigar.num;
+			action = cigar.action;
+			if (*action == 'S') {
+				qstart = *num;
+				lefthardclip = 0;
+			} else if (*action == 'H') {
+				qstart = *num;
+				lefthardclip = *num;
+			} else {
+				qstart = 0;
+				lefthardclip = 0;
+			}
 			fprintf(stdout,"%d",qstart); /* qstart */
 			fputc('\t',stdout);
 			end = qstart + cigar_querysize(&cigar);
 			fprintf(stdout,"%d",end); /* qend */
+			fputc('\t',stdout);
+			fprintf(stdout,"%d",lefthardclip); /* lefthardclip */
 			fputc('\t',stdout);
 			DStringputs(result1->data+4,stdout); /* mapq */
 			fputc('\t',stdout);
