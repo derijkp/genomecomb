@@ -245,7 +245,7 @@ int sort_skipszeros(char *start,char *left,int alen) {
 }
 
 /* 
-	returns the start of the complete number, or NULL if there is someting (double e, etc.) preventing a complex number
+	returns the start of the complete number, or NULL if there is something (double e, etc.) preventing a complex number
 */
 char *naturalcompare_numbercontext_before(char const *a, char *left, int *invert, int *context) {
 	char *cur, *start;
@@ -690,10 +690,19 @@ int naturalcompare(char const *a, char const *b,int alen,int blen) {
 		if ((nmleft || nmright) && (contextleft == LOC_ENUM || contextright == LOC_ENUM)) {
 			/* diff is on the e of scientific notation -> compare via conversion to numbers using atof */
 			result = naturalcompare_atof(start,rstart);
+		 	NODPRINT("diff is on the e of scientific notation: start: %s rstart: %s result: %d ",start,rstart,result);
 			if (result == 0) {
 				int leftsc = (contextleft == LOC_ENUM);
 				int rightsc = (contextright == LOC_ENUM);
-				if (leftsc && !rightsc) {
+				if (*start == '0' && *rstart == '0') {
+					/* failed because e notation with both 0 before (e notation is useless like this -> lexical check */
+					/* don't have the size to check for end, but there must be a diff anyway before end */
+					while (1) {
+						diff = naturalcompare_diff(*start,*rstart);
+						if (diff != 0) break;
+						start++ ; rstart++;
+					}
+				} else if (leftsc && !rightsc) {
 					diff = 1;
 				} else if (!leftsc && rightsc) {
 					diff = -1;

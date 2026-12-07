@@ -239,6 +239,12 @@ test bsort {-chromosome} {
 	bsort -sortchromosome {chr1 chr10 chr2 chrX 2 1 11 3 *}
 } {chr1 1 chr2 2 3 chr10 11 chrX *}
 
+test bsort {bugfix random sort} {
+	set result {}
+	lappend result [bsort {00e5d5d6-7635-484b-8b93-0c9292631202 0e54d83c-e491-4c14-bc53-783bb0bd9d1c}]
+	lappend result [bsort {0e54d83c-e491-4c14-bc53-783bb0bd9d1c 00e5d5d6-7635-484b-8b93-0c9292631202}]
+} {{00e5d5d6-7635-484b-8b93-0c9292631202 0e54d83c-e491-4c14-bc53-783bb0bd9d1c} {00e5d5d6-7635-484b-8b93-0c9292631202 0e54d83c-e491-4c14-bc53-783bb0bd9d1c}}
+
 if 0 {
 
 	COPT="-g make ../bin/test_naturalcompare
@@ -274,6 +280,12 @@ if 0 {
 
 	../bin/test_naturalcompare -10 -1e-1
 	../bin/test_naturalcompare -2e2 -2e1
+
+	../bin/test_naturalcompare 0e54d83c-e491-4c14-bc53-783bb0bd9d1c 00e5d5d6-7635-484b-8b93-0c9292631202
+	../bin/test_naturalcompare 00e5d5d6-7635-484b-8b93-0c9292631202 0e54d83c-e491-4c14-bc53-783bb0bd9d1c
+
+	../bin/test_naturalcompare 00e5d 0e54d
+	../bin/test_naturalcompare 0e54d 00e5d
 
 }
 
