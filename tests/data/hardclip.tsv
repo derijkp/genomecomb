@@ -1,0 +1,46 @@
+#filetype tsv/samfile
+#fileversion	0.99
+#fields	table
+#fields	field	number	type	description
+#fields	chromosome	1	String	Chromosome/Contig/Reference name
+#fields	begin	1	Integer	Begin of feature (0 based - half open)
+#fields	end	1	Integer	End of feature (0 based - half open)
+#fields	strand	1	String	strand (+ or -)
+#fields	qname	1	String	Query template NAME
+#fields	qstart	1	String	Start of the alignment in the query (0 based - half open)
+#fields	qend	1	String	End of the alignment in the query (0 based - half open)
+#fields	lefthardclip	1	String	number of left hardclipped bases in query
+#fields	mapquality	1	String	MAPping Quality
+#fields	ref2	1	String	Chromosome/Contig/Reference name of the mate/next read
+#fields	begin2	1	String	Begin of the mate/next read (0 based - half open)
+#fields	strand2	1	String	String	strand (+ or -) of the mate/next read
+#fields	tlen	1	String	observed Template LENgth
+#fields	pair	1	Bool	template having multiple segments in sequencing
+#fields	properpair	1	Bool	each segment properly aligned according to the aligner
+#fields	unmapped	1	Bool	segment unmapped
+#fields	mateunmapped	1	Bool	next segment in the template unmapped
+#fields	read	1	Integer	read: 1 for first segment in the template, 2 for last segment in the template
+#fields	secondary	1	Bool	secondary alignment
+#fields	qcfail	1	Bool	not passing filters, such as platform/vendor quality controls
+#fields	duplicate	1	Bool	PCR or optical duplicate
+#fields	supplementary	1	Bool	supplementary alignment
+#fields	cigar	1	String	CIGAR string
+#fields	seqlen	1	String	sequence length
+#fields	seq	1	String	segment sequence.
+#fields	quality	1	String	ASCII of base quality plus 33
+#fields	other	L	String	
+#@HD	VN:1.6	SO:unsorted
+#@SQ	SN:TSO	LN:25
+#@SQ	SN:SHUF	LN:25
+#@SQ	SN:RTP	LN:22
+#@PG	ID:test	PN:test	VN:0.1	CL:test
+chromosome	begin	end	strand	qname	qstart	qend	lefthardclip	mapquality	ref2	begin2	strand2	tlen	pair	properpair	unmapped	mateunmapped	read	secondary	qcfail	duplicate	supplementary	cigar	seqlen	seq	quality	other
+TSO	0	25	-	SRR12282455.17593982	64	89	0	60	*	-1	+	0	0	0	0	0	0	0	0	0	0	64S25M479S	568	GCACATTGCATTACACAGTGGTATCAACGCAGAGTACATGGGAGCAGATCGGAAGAGCGTCGTAAAGCAGTGGTATCAACGCAGAGTACATGGGCAGATCGTGGAAGAGCGTCGTAAAGCAGTGGTAATTACCCAGAGTACATGGAGCAGATCGGAAGAGCGTCGTGTAAAGCAGTGGTATCAACGCAGAGTACATGGGAGCAGATCGAAGAGCGTCGTAAAGCAGTGGTATCAACGCAGAGTACACATGGGAGCAGACGAAGAGTTGTCGTAAAGCAGTGGTATCACCGCAGAGTACATGGAGCAGATCGGAGAGCGTCGTGGTAAATGGTGCGGTATCATCAACGCAGAGCACATGGAGCAGACTGGAAGATGTCGTGTAAAGCAGTGGTATCAACGCAGAGTACATGGGAGCAGATCGAAGAGTCGTAAAGTAGTGGTATCAACGCAGAGTACATGGGAGCAGATCGGAAGAGCGTCGTAAAGCAGTGGTGTATCAACGCAGAGTACATGGAGCAGATCGAAGAGCGTCGTGTAGAGCAATACGTAACTGAACAGCACACCGAAA	""#"%"$'%-,&#&0173483'***/+&#"%*+,$205'&*3-/-0//))((0)))+-10,+%'%((20,)('#,'*/2/668-+'#)')'(%')3)*$$$$((9624220/+-*66-,*.)&&&%%)##*$%')-.,(1(1/6/-+-.//,'++:78532.-(&$**454,,-103..0--0.*0,-.+)')%.)*4.*))+12,)45676401)$'&(,.**/3/3,&%%#(1+.+,**+))(/*2+)1./0/21&#')-3*(%&'(&$"+/++*,*)./*/+),%*,2110.$2,.,50)+,10.*'&.6/,(*++)*',*##$$""$#(#+-#*)()*-/.02232*(&)(-+)..//2,+#"&.+,*,)-.$&$+(57,*&,,/6../-,12./.0//+'*%+('33(('+33,**)'(#%%$$$*,-+$.,*,')*++0("'(-..-+-++*-1.40+.,,%$%-45553/-,)**880457626-"(')**0/+565440.-)*(/4+-,---(#%$,()0*+*&&%)''0,-(2/$)(+%,+((.0(#%%%(%%&#"##"	NM:i:0 AS:i:50 tp:A:P
+TSO	0	25	-	SRR12282455.17593982	169	194	169	60	*	-1	+	0	0	0	0	0	0	0	0	0	1	169H25M374H	25	AAGCAGTGGTATCAACGCAGAGTAC	54,,-103..0--0.*0,-.+)')%	NM:i:0 AS:i:50 tp:A:P
+TSO	0	25	-	SRR12282455.17593982	220	245	220	60	*	-1	+	0	0	0	0	0	0	0	0	0	1	220H25M323H	25	AAGCAGTGGTATCAACGCAGAGTAC	,.**/3/3,&%%#(1+.+,**+))(	NM:i:0 AS:i:50 tp:A:P
+TSO	0	25	-	SRR12282455.17593982	382	407	382	60	*	-1	+	0	0	0	0	0	0	0	0	0	1	382H25M161H	25	AAGCAGTGGTATCAACGCAGAGTAC	7,*&,,/6../-,12./.0//+'*%	NM:i:0 AS:i:50 tp:A:P
+TSO	0	25	-	SRR12282455.17593982	273	298	273	60	*	-1	+	0	0	0	0	0	0	0	0	0	1	273H25M270H	25	AAGCAGTGGTATCACCGCAGAGTAC	/++*,*)./*/+),%*,2110.$2,	NM:i:1 AS:i:45 tp:A:P
+TSO	0	25	-	SRR12282455.17593982	431	456	431	60	*	-1	+	0	0	0	0	0	0	0	0	0	1	431H25M112H	25	AAGTAGTGGTATCAACGCAGAGTAC	,-+$.,*,')*++0("'(-..-+-+	NM:i:1 AS:i:45 tp:A:P
+TSO	3	25	-	SRR12282455.17593982	15	37	15	60	*	-1	+	0	0	0	0	0	0	0	0	0	1	15H22M531H	22	CAGTGGTATCAACGCAGAGTAC	173483'***/+&#"%*+,$20	NM:i:0 AS:i:44 tp:A:P
+RTP	1	22	+	SRR12282455.17593982	399	420	399	60	*	-1	+	0	0	0	0	0	0	0	0	0	1	399H21M148H	21	TACACGACGCTCTTCCGATCT	4**$&(-.23587:++',//.	NM:i:0 AS:i:42 tp:A:P
+TSO	0	25	-	SRR12282455.17593982	483	510	483	60	*	-1	+	0	0	0	0	0	0	0	0	0	1	483H8M2I17M58H	27	AAGCAGTGGTGTATCAACGCAGAGTAC	80457626-"(')**0/+565440.-)	NM:i:2 AS:i:41 tp:A:P

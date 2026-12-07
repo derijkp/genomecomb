@@ -1639,6 +1639,7 @@ test sam2tsv {sam2tsv cases} {
 		#fields	qname	1	String	Query template NAME
 		#fields	qstart	1	String	Start of the alignment in the query (0 based - half open)
 		#fields	qend	1	String	End of the alignment in the query (0 based - half open)
+		#fields	lefthardclip	1	String	number of left hardclipped bases in query
 		#fields	mapquality	1	String	MAPping Quality
 		#fields	ref2	1	String	Chromosome/Contig/Reference name of the mate/next read
 		#fields	begin2	1	String	Begin of the mate/next read (0 based - half open)
@@ -1663,14 +1664,14 @@ test sam2tsv {sam2tsv cases} {
 		#@SQ	SN:chr2	LN:243199373
 		#@RG	ID:NA19240m	SM:NA19240m	PL:illumina	PU:NA19240m	LB:solexa-123
 		#@PG	ID:bwa	PN:bwa	VN:0.7.15-r1140	CL:bwa mem -t 2 -M -R @RG\tID:NA19240m\tSM:NA19240m\tPL:illumina\tPU:NA19240m\tLB:solexa-123 /home/peter/dev/genomecomb/tests/genomecomb.testdata/refseqtest/hg19/genome_hg19.ifas.bwa/genome_hg19.ifas /home/peter/dev/genomecomb/tests/tmp/seq_1.fastq /home/peter/dev/genomecomb/tests/tmp/seq_2.fastq
-		chromosome	begin	end	strand	qname	qstart	qend	mapquality	ref2	begin2	strand2	tlen	pair	properpair	unmapped	mateunmapped	read	secondary	qcfail	duplicate	supplementary	cigar	seqlen	seq	quality	other
-		chr1	6	22	+	r001	0	17	30	=	36	-	39	1	1	0	0	1	0	0	0	0	8M2I4M1D3M	17	TTAGATAAAGGATACTG	*	RG\tID:NA19240m\tSM:NA19240m\tPL:illumina\tPU:NA19240m\tLB:solexa-123 /home/peter/dev/genomecomb/tests/genomecomb.testdata/refseqtest/hg19/genome_hg19.ifas.bwa/genome_hg19.ifas /home/peter/dev/genomecomb/tests/tmp/seq_1.fastq /home/peter/dev/genomecomb/tests/tmp/seq_2.fastq
-		chr1	8	18	+	r002	3	14	30	*	-1	+	0	0	0	0	0	0	0	0	0	0	3S6M1P1I4M	14	AAAAGATAAGGATA	*	
-		chr1	8	14	+	r003	5	11	30	*	-1	+	0	0	0	0	0	0	0	0	0	0	5S6M	11	GCCTAAGCTAA	*	SA:Z:chr1,29,-,6H5M,17,0;
-		chr1	15	40	+	r004	0	11	30	*	-1	+	0	0	0	0	0	0	0	0	0	0	6M14N5M	11	ATAGCTTCAGC	*	
-		chr1	28	33	-	r003	0	5	17	*	-1	+	0	0	0	0	0	0	0	0	0	1	6H5M	5	TAGGC	*	SA:Z:chr1,9,+,5S6M,30,1;
-		chr1	36	45	-	r001	0	9	30	=	6	+	-39	1	1	0	0	2	0	0	0	0	9M	9	CAGCGGCAT	*	NM:i:1
-		chr1	99	103	+	r005	2	8	30	*	-1	-	12	1	1	0	0	1	0	0	0	0	4H2S2M2I2M4S2H	12	GATAAAGGATAG	*	
+		chromosome	begin	end	strand	qname	qstart	qend	lefthardclip	mapquality	ref2	begin2	strand2	tlen	pair	properpair	unmapped	mateunmapped	read	secondary	qcfail	duplicate	supplementary	cigar	seqlen	seq	quality	other
+		chr1	6	22	+	r001	0	17	0	30	=	36	-	39	1	1	0	0	1	0	0	0	0	8M2I4M1D3M	17	TTAGATAAAGGATACTG	*	RG\tID:NA19240m\tSM:NA19240m\tPL:illumina\tPU:NA19240m\tLB:solexa-123 /home/peter/dev/genomecomb/tests/genomecomb.testdata/refseqtest/hg19/genome_hg19.ifas.bwa/genome_hg19.ifas /home/peter/dev/genomecomb/tests/tmp/seq_1.fastq /home/peter/dev/genomecomb/tests/tmp/seq_2.fastq
+		chr1	8	18	+	r002	3	14	0	30	*	-1	+	0	0	0	0	0	0	0	0	0	0	3S6M1P1I4M	14	AAAAGATAAGGATA	*	
+		chr1	8	14	+	r003	5	11	0	30	*	-1	+	0	0	0	0	0	0	0	0	0	0	5S6M	11	GCCTAAGCTAA	*	SA:Z:chr1,29,-,6H5M,17,0;
+		chr1	15	40	+	r004	0	11	0	30	*	-1	+	0	0	0	0	0	0	0	0	0	0	6M14N5M	11	ATAGCTTCAGC	*	
+		chr1	28	33	-	r003	6	11	6	17	*	-1	+	0	0	0	0	0	0	0	0	0	1	6H5M	5	TAGGC	*	SA:Z:chr1,9,+,5S6M,30,1;
+		chr1	36	45	-	r001	0	9	0	30	=	6	+	-39	1	1	0	0	2	0	0	0	0	9M	9	CAGCGGCAT	*	NM:i:1
+		chr1	99	103	+	r005	4	10	4	30	*	-1	-	12	1	1	0	0	1	0	0	0	0	4H2S2M2I2M4S2H	12	GATAAAGGATAG	*	
 	}]\n
 	cg sam2tsv tmp/test.sam tmp/test.tsv
 	exec diff tmp/test.tsv tmp/expected.tsv
@@ -1739,6 +1740,11 @@ test tsv2sam {tsv2sam cases} {
 	cg tsv2sam tmp/test.tsv tmp/test.bam
 	exec samtools view --no-PG -h --no-PG tmp/test.bam > tmp/test2.sam
 	exec diff tmp/test2.sam tmp/expected.sam
+} {}
+
+test sam2tsv {sam2tsv hardclip} {
+	cg sam2tsv data/hardclip.sam tmp/hardclip.tsv
+	exec diff tmp/hardclip.tsv data/hardclip.tsv
 } {}
 
 test fasta2cramref {cg_fasta2cramref} {

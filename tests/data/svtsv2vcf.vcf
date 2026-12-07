@@ -1,0 +1,194 @@
+##fileformat=VCFv4.2
+##FORMAT=<ID=GT,Number=1,Type=String,Description="Genotype">
+##FORMAT=<ID=lbegin,Number=.,Type=String,Description="lbegin, no further description found">
+##FORMAT=<ID=lend,Number=.,Type=String,Description="lend, no further description found">
+##FORMAT=<ID=lalt,Number=.,Type=String,Description="lalt, no further description found">
+##FORMAT=<ID=quality,Number=1,Type=Float,Description="Quality score of feature">
+##FORMAT=<ID=DR,Number=.,Type=String,Description="DR, no further description found">
+##FORMAT=<ID=DV,Number=.,Type=String,Description="DV, no further description found">
+##FORMAT=<ID=PL,Number=G,Type=Integer,Description="Normalized, Phred-scaled likelihoods for genotypes as defined in the VCF specification">
+##FORMAT=<ID=GQ,Number=1,Type=Integer,Description="Genotype Quality">
+##FORMAT=<ID=PRECISE,Number=.,Type=String,Description="PRECISE, no further description found">
+##FORMAT=<ID=IMPRECISE,Number=.,Type=String,Description="IMPRECISE, no further description found">
+##FORMAT=<ID=CHR2,Number=.,Type=String,Description="CHR2, no further description found">
+##FORMAT=<ID=CIPOS,Number=.,Type=String,Description="CIPOS, no further description found">
+##FORMAT=<ID=CILEN,Number=.,Type=String,Description="CILEN, no further description found">
+##FORMAT=<ID=RE,Number=.,Type=String,Description="RE, no further description found">
+##FORMAT=<ID=STRAND,Number=.,Type=String,Description="STRAND, no further description found">
+##FORMAT=<ID=RNAMES,Number=.,Type=String,Description="RNAMES, no further description found">
+##FORMAT=<ID=ID,Number=.,Type=String,Description="ID, no further description found">
+##FORMAT=<ID=MOSAIC,Number=.,Type=String,Description="MOSAIC, no further description found">
+##FORMAT=<ID=SUPPORT,Number=.,Type=String,Description="SUPPORT, no further description found">
+##FORMAT=<ID=SUPPORT_INLINE,Number=.,Type=String,Description="SUPPORT_INLINE, no further description found">
+##FORMAT=<ID=SUPPORT_LONG,Number=.,Type=String,Description="SUPPORT_LONG, no further description found">
+##FORMAT=<ID=STDEV_POS,Number=.,Type=String,Description="STDEV_POS, no further description found">
+##FORMAT=<ID=STDEV_LEN,Number=.,Type=String,Description="STDEV_LEN, no further description found">
+##FORMAT=<ID=COVERAGE,Number=.,Type=String,Description="COVERAGE, no further description found">
+##FORMAT=<ID=SUPP_VEC,Number=.,Type=String,Description="SUPP_VEC, no further description found">
+##FORMAT=<ID=CONSENSUS_SUPPORT,Number=.,Type=String,Description="CONSENSUS_SUPPORT, no further description found">
+##FORMAT=<ID=NM,Number=.,Type=String,Description="NM, no further description found">
+##FORMAT=<ID=PHASE,Number=.,Type=String,Description="PHASE, no further description found">
+##INFO=<ID=1000g3,Number=.,Type=String,Description="1000g3, no further description found">
+##INFO=<ID=alphamissense_am_pathogenicity,Number=.,Type=String,Description="alphamissense_am_pathogenicity, no further description found">
+##INFO=<ID=alphamissense_am_class,Number=.,Type=String,Description="alphamissense_am_class, no further description found">
+##INFO=<ID=clinvar_acc,Number=.,Type=String,Description="clinvar_acc, no further description found">
+##INFO=<ID=clinvar_disease,Number=.,Type=String,Description="clinvar_disease, no further description found">
+##INFO=<ID=clinvar_sig,Number=.,Type=String,Description="clinvar_sig, no further description found">
+##INFO=<ID=DB,Number=0,Type=Flag,Description="dbSNP membership, build 129">
+##INFO=<ID=dbsnpCommon,Number=.,Type=String,Description="dbsnpCommon, no further description found">
+##INFO=<ID=gnomad_max_freqp,Number=.,Type=String,Description="gnomad_max_freqp, no further description found">
+##INFO=<ID=gnomad_nfe_freqp,Number=.,Type=String,Description="gnomad_nfe_freqp, no further description found">
+##INFO=<ID=gnomadex_max_freqp,Number=.,Type=String,Description="gnomadex_max_freqp, no further description found">
+##INFO=<ID=gnomadex_nfe_freqp,Number=.,Type=String,Description="gnomadex_nfe_freqp, no further description found">
+##INFO=<ID=intGene_impact,Number=.,Type=String,Description="intGene_impact, no further description found">
+##INFO=<ID=intGene_gene,Number=.,Type=String,Description="intGene_gene, no further description found">
+##INFO=<ID=intGene_descr,Number=.,Type=String,Description="intGene_descr, no further description found">
+##INFO=<ID=lincRNA_impact,Number=.,Type=String,Description="lincRNA_impact, no further description found">
+##INFO=<ID=lincRNA_gene,Number=.,Type=String,Description="lincRNA_gene, no further description found">
+##INFO=<ID=lincRNA_descr,Number=.,Type=String,Description="lincRNA_descr, no further description found">
+##INFO=<ID=refGene_impact,Number=.,Type=String,Description="refGene_impact, no further description found">
+##INFO=<ID=refGene_gene,Number=.,Type=String,Description="refGene_gene, no further description found">
+##INFO=<ID=refGene_descr,Number=.,Type=String,Description="refGene_descr, no further description found">
+##INFO=<ID=mirbase22.1_impact,Number=.,Type=String,Description="mirbase22.1_impact, no further description found">
+##INFO=<ID=mirbase22.1_mir,Number=.,Type=String,Description="mirbase22.1_mir, no further description found">
+##INFO=<ID=ccr,Number=.,Type=String,Description="ccr, no further description found">
+##INFO=<ID=chainSelf,Number=.,Type=String,Description="chainSelf, no further description found">
+##INFO=<ID=cytoBand,Number=.,Type=String,Description="cytoBand, no further description found">
+##INFO=<ID=dgvMerged,Number=.,Type=String,Description="dgvMerged, no further description found">
+##INFO=<ID=geneHancerRegElements_score,Number=.,Type=String,Description="geneHancerRegElements_score, no further description found">
+##INFO=<ID=geneHancerRegElements_elementType,Number=.,Type=String,Description="geneHancerRegElements_elementType, no further description found">
+##INFO=<ID=geneHancerRegElements_evidenceSources,Number=.,Type=String,Description="geneHancerRegElements_evidenceSources, no further description found">
+##INFO=<ID=genomicSuperDups,Number=.,Type=String,Description="genomicSuperDups, no further description found">
+##INFO=<ID=gwasCatalog_name,Number=.,Type=String,Description="gwasCatalog_name, no further description found">
+##INFO=<ID=gwasCatalog_score,Number=.,Type=String,Description="gwasCatalog_score, no further description found">
+##INFO=<ID=homopolymer_base,Number=.,Type=String,Description="homopolymer_base, no further description found">
+##INFO=<ID=homopolymer_size,Number=.,Type=String,Description="homopolymer_size, no further description found">
+##INFO=<ID=lofgnomad,Number=.,Type=String,Description="lofgnomad, no further description found">
+##INFO=<ID=microsat,Number=.,Type=String,Description="microsat, no further description found">
+##INFO=<ID=oreganno,Number=.,Type=String,Description="oreganno, no further description found">
+##INFO=<ID=phastConsElements30way_name,Number=.,Type=String,Description="phastConsElements30way_name, no further description found">
+##INFO=<ID=phastConsElements30way_score,Number=.,Type=String,Description="phastConsElements30way_score, no further description found">
+##INFO=<ID=phastConsElements100way_name,Number=.,Type=String,Description="phastConsElements100way_name, no further description found">
+##INFO=<ID=phastConsElements100way_score,Number=.,Type=String,Description="phastConsElements100way_score, no further description found">
+##INFO=<ID=refSeqFuncElems,Number=.,Type=String,Description="refSeqFuncElems, no further description found">
+##INFO=<ID=rmsk,Number=.,Type=String,Description="rmsk, no further description found">
+##INFO=<ID=simpleRepeat,Number=.,Type=String,Description="simpleRepeat, no further description found">
+##INFO=<ID=tRNAs,Number=.,Type=String,Description="tRNAs, no further description found">
+##INFO=<ID=wgEncodeRegDnaseClustered_name,Number=.,Type=String,Description="wgEncodeRegDnaseClustered_name, no further description found">
+##INFO=<ID=wgEncodeRegDnaseClustered_score,Number=.,Type=String,Description="wgEncodeRegDnaseClustered_score, no further description found">
+##INFO=<ID=wgRna_name,Number=.,Type=String,Description="wgRna_name, no further description found">
+##INFO=<ID=wgRna_score,Number=.,Type=String,Description="wgRna_score, no further description found">
+##INFO=<ID=svgnomad_max_freqp,Number=.,Type=String,Description="svgnomad_max_freqp, no further description found">
+##INFO=<ID=svgnomad_eur_freqp,Number=.,Type=String,Description="svgnomad_eur_freqp, no further description found">
+##INFO=<ID=wgEncodeRegMarkH3k4me1,Number=.,Type=String,Description="wgEncodeRegMarkH3k4me1, no further description found">
+##INFO=<ID=wgEncodeRegMarkH3k4me3,Number=.,Type=String,Description="wgEncodeRegMarkH3k4me3, no further description found">
+##INFO=<ID=wgEncodeRegMarkH3k27ac,Number=.,Type=String,Description="wgEncodeRegMarkH3k27ac, no further description found">
+##INFO=<ID=wgEncodeRegTxn,Number=.,Type=String,Description="wgEncodeRegTxn, no further description found">
+##INFO=<ID=cadd,Number=.,Type=String,Description="cadd, no further description found">
+##INFO=<ID=AnnotSV_Gene_name,Number=.,Type=String,Description="AnnotSV_Gene_name, no further description found">
+##INFO=<ID=AnnotSV_Closest_left,Number=.,Type=String,Description="AnnotSV_Closest_left, no further description found">
+##INFO=<ID=AnnotSV_Closest_right,Number=.,Type=String,Description="AnnotSV_Closest_right, no further description found">
+##INFO=<ID=AnnotSV_Gene_count,Number=.,Type=String,Description="AnnotSV_Gene_count, no further description found">
+##INFO=<ID=AnnotSV_RE_gene,Number=.,Type=String,Description="AnnotSV_RE_gene, no further description found">
+##INFO=<ID=AnnotSV_P_gain_phen,Number=.,Type=String,Description="AnnotSV_P_gain_phen, no further description found">
+##INFO=<ID=AnnotSV_P_gain_hpo,Number=.,Type=String,Description="AnnotSV_P_gain_hpo, no further description found">
+##INFO=<ID=AnnotSV_P_gain_source,Number=.,Type=String,Description="AnnotSV_P_gain_source, no further description found">
+##INFO=<ID=AnnotSV_P_gain_coord,Number=.,Type=String,Description="AnnotSV_P_gain_coord, no further description found">
+##INFO=<ID=AnnotSV_P_loss_phen,Number=.,Type=String,Description="AnnotSV_P_loss_phen, no further description found">
+##INFO=<ID=AnnotSV_P_loss_hpo,Number=.,Type=String,Description="AnnotSV_P_loss_hpo, no further description found">
+##INFO=<ID=AnnotSV_P_loss_source,Number=.,Type=String,Description="AnnotSV_P_loss_source, no further description found">
+##INFO=<ID=AnnotSV_P_loss_coord,Number=.,Type=String,Description="AnnotSV_P_loss_coord, no further description found">
+##INFO=<ID=AnnotSV_P_ins_phen,Number=.,Type=String,Description="AnnotSV_P_ins_phen, no further description found">
+##INFO=<ID=AnnotSV_P_ins_hpo,Number=.,Type=String,Description="AnnotSV_P_ins_hpo, no further description found">
+##INFO=<ID=AnnotSV_P_ins_source,Number=.,Type=String,Description="AnnotSV_P_ins_source, no further description found">
+##INFO=<ID=AnnotSV_P_ins_coord,Number=.,Type=String,Description="AnnotSV_P_ins_coord, no further description found">
+##INFO=<ID=AnnotSV_po_P_gain_phen,Number=.,Type=String,Description="AnnotSV_po_P_gain_phen, no further description found">
+##INFO=<ID=AnnotSV_po_P_gain_hpo,Number=.,Type=String,Description="AnnotSV_po_P_gain_hpo, no further description found">
+##INFO=<ID=AnnotSV_po_P_gain_source,Number=.,Type=String,Description="AnnotSV_po_P_gain_source, no further description found">
+##INFO=<ID=AnnotSV_po_P_gain_coord,Number=.,Type=String,Description="AnnotSV_po_P_gain_coord, no further description found">
+##INFO=<ID=AnnotSV_po_P_gain_percent,Number=.,Type=String,Description="AnnotSV_po_P_gain_percent, no further description found">
+##INFO=<ID=AnnotSV_po_P_loss_phen,Number=.,Type=String,Description="AnnotSV_po_P_loss_phen, no further description found">
+##INFO=<ID=AnnotSV_po_P_loss_hpo,Number=.,Type=String,Description="AnnotSV_po_P_loss_hpo, no further description found">
+##INFO=<ID=AnnotSV_po_P_loss_source,Number=.,Type=String,Description="AnnotSV_po_P_loss_source, no further description found">
+##INFO=<ID=AnnotSV_po_P_loss_coord,Number=.,Type=String,Description="AnnotSV_po_P_loss_coord, no further description found">
+##INFO=<ID=AnnotSV_po_P_loss_percent,Number=.,Type=String,Description="AnnotSV_po_P_loss_percent, no further description found">
+##INFO=<ID=AnnotSV_P_snvindel_nb,Number=.,Type=String,Description="AnnotSV_P_snvindel_nb, no further description found">
+##INFO=<ID=AnnotSV_P_snvindel_phen,Number=.,Type=String,Description="AnnotSV_P_snvindel_phen, no further description found">
+##INFO=<ID=AnnotSV_B_gain_source,Number=.,Type=String,Description="AnnotSV_B_gain_source, no further description found">
+##INFO=<ID=AnnotSV_B_gain_coord,Number=.,Type=String,Description="AnnotSV_B_gain_coord, no further description found">
+##INFO=<ID=AnnotSV_B_gain_AFmax,Number=.,Type=String,Description="AnnotSV_B_gain_AFmax, no further description found">
+##INFO=<ID=AnnotSV_B_loss_source,Number=.,Type=String,Description="AnnotSV_B_loss_source, no further description found">
+##INFO=<ID=AnnotSV_B_loss_coord,Number=.,Type=String,Description="AnnotSV_B_loss_coord, no further description found">
+##INFO=<ID=AnnotSV_B_loss_AFmax,Number=.,Type=String,Description="AnnotSV_B_loss_AFmax, no further description found">
+##INFO=<ID=AnnotSV_B_ins_source,Number=.,Type=String,Description="AnnotSV_B_ins_source, no further description found">
+##INFO=<ID=AnnotSV_B_ins_coord,Number=.,Type=String,Description="AnnotSV_B_ins_coord, no further description found">
+##INFO=<ID=AnnotSV_B_ins_AFmax,Number=.,Type=String,Description="AnnotSV_B_ins_AFmax, no further description found">
+##INFO=<ID=AnnotSV_B_inv_source,Number=.,Type=String,Description="AnnotSV_B_inv_source, no further description found">
+##INFO=<ID=AnnotSV_B_inv_coord,Number=.,Type=String,Description="AnnotSV_B_inv_coord, no further description found">
+##INFO=<ID=AnnotSV_B_inv_AFmax,Number=.,Type=String,Description="AnnotSV_B_inv_AFmax, no further description found">
+##INFO=<ID=AnnotSV_po_B_gain_allG_source,Number=.,Type=String,Description="AnnotSV_po_B_gain_allG_source, no further description found">
+##INFO=<ID=AnnotSV_po_B_gain_allG_coord,Number=.,Type=String,Description="AnnotSV_po_B_gain_allG_coord, no further description found">
+##INFO=<ID=AnnotSV_po_B_gain_someG_source,Number=.,Type=String,Description="AnnotSV_po_B_gain_someG_source, no further description found">
+##INFO=<ID=AnnotSV_po_B_gain_someG_coord,Number=.,Type=String,Description="AnnotSV_po_B_gain_someG_coord, no further description found">
+##INFO=<ID=AnnotSV_po_B_loss_allG_source,Number=.,Type=String,Description="AnnotSV_po_B_loss_allG_source, no further description found">
+##INFO=<ID=AnnotSV_po_B_loss_allG_coord,Number=.,Type=String,Description="AnnotSV_po_B_loss_allG_coord, no further description found">
+##INFO=<ID=AnnotSV_po_B_loss_someG_source,Number=.,Type=String,Description="AnnotSV_po_B_loss_someG_source, no further description found">
+##INFO=<ID=AnnotSV_po_B_loss_someG_coord,Number=.,Type=String,Description="AnnotSV_po_B_loss_someG_coord, no further description found">
+##INFO=<ID=AnnotSV_GC_content_left,Number=.,Type=String,Description="AnnotSV_GC_content_left, no further description found">
+##INFO=<ID=AnnotSV_GC_content_right,Number=.,Type=String,Description="AnnotSV_GC_content_right, no further description found">
+##INFO=<ID=AnnotSV_Repeat_coord_left,Number=.,Type=String,Description="AnnotSV_Repeat_coord_left, no further description found">
+##INFO=<ID=AnnotSV_Repeat_type_left,Number=.,Type=String,Description="AnnotSV_Repeat_type_left, no further description found">
+##INFO=<ID=AnnotSV_Repeat_coord_right,Number=.,Type=String,Description="AnnotSV_Repeat_coord_right, no further description found">
+##INFO=<ID=AnnotSV_Repeat_type_right,Number=.,Type=String,Description="AnnotSV_Repeat_type_right, no further description found">
+##INFO=<ID=AnnotSV_Gap_left,Number=.,Type=String,Description="AnnotSV_Gap_left, no further description found">
+##INFO=<ID=AnnotSV_Gap_right,Number=.,Type=String,Description="AnnotSV_Gap_right, no further description found">
+##INFO=<ID=AnnotSV_SegDup_left,Number=.,Type=String,Description="AnnotSV_SegDup_left, no further description found">
+##INFO=<ID=AnnotSV_SegDup_right,Number=.,Type=String,Description="AnnotSV_SegDup_right, no further description found">
+##INFO=<ID=AnnotSV_ENCODE_blacklist_left,Number=.,Type=String,Description="AnnotSV_ENCODE_blacklist_left, no further description found">
+##INFO=<ID=AnnotSV_ENCODE_blacklist_characteristics_left,Number=.,Type=String,Description="AnnotSV_ENCODE_blacklist_characteristics_left, no further description found">
+##INFO=<ID=AnnotSV_ENCODE_blacklist_right,Number=.,Type=String,Description="AnnotSV_ENCODE_blacklist_right, no further description found">
+##INFO=<ID=AnnotSV_ENCODE_blacklist_characteristics_right,Number=.,Type=String,Description="AnnotSV_ENCODE_blacklist_characteristics_right, no further description found">
+##INFO=<ID=AnnotSV_ACMG,Number=.,Type=String,Description="AnnotSV_ACMG, no further description found">
+##INFO=<ID=AnnotSV_HI,Number=.,Type=String,Description="AnnotSV_HI, no further description found">
+##INFO=<ID=AnnotSV_TS,Number=.,Type=String,Description="AnnotSV_TS, no further description found">
+##INFO=<ID=AnnotSV_DDD_HI_percent,Number=.,Type=String,Description="AnnotSV_DDD_HI_percent, no further description found">
+##INFO=<ID=AnnotSV_ExAC_delZ,Number=.,Type=String,Description="AnnotSV_ExAC_delZ, no further description found">
+##INFO=<ID=AnnotSV_ExAC_dupZ,Number=.,Type=String,Description="AnnotSV_ExAC_dupZ, no further description found">
+##INFO=<ID=AnnotSV_ExAC_cnvZ,Number=.,Type=String,Description="AnnotSV_ExAC_cnvZ, no further description found">
+##INFO=<ID=AnnotSV_ExAC_synZ,Number=.,Type=String,Description="AnnotSV_ExAC_synZ, no further description found">
+##INFO=<ID=AnnotSV_ExAC_misZ,Number=.,Type=String,Description="AnnotSV_ExAC_misZ, no further description found">
+##INFO=<ID=AnnotSV_GenCC_disease,Number=.,Type=String,Description="AnnotSV_GenCC_disease, no further description found">
+##INFO=<ID=AnnotSV_GenCC_moi,Number=.,Type=String,Description="AnnotSV_GenCC_moi, no further description found">
+##INFO=<ID=AnnotSV_GenCC_classification,Number=.,Type=String,Description="AnnotSV_GenCC_classification, no further description found">
+##INFO=<ID=AnnotSV_GenCC_pmid,Number=.,Type=String,Description="AnnotSV_GenCC_pmid, no further description found">
+##INFO=<ID=AnnotSV_NCBI_gene_ID,Number=.,Type=String,Description="AnnotSV_NCBI_gene_ID, no further description found">
+##INFO=<ID=AnnotSV_HGNC_gene_ID,Number=.,Type=String,Description="AnnotSV_HGNC_gene_ID, no further description found">
+##INFO=<ID=AnnotSV_OMIM_ID,Number=.,Type=String,Description="AnnotSV_OMIM_ID, no further description found">
+##INFO=<ID=AnnotSV_OMIM_phenotype,Number=.,Type=String,Description="AnnotSV_OMIM_phenotype, no further description found">
+##INFO=<ID=AnnotSV_OMIM_inheritance,Number=.,Type=String,Description="AnnotSV_OMIM_inheritance, no further description found">
+##INFO=<ID=AnnotSV_OMIM_morbid,Number=.,Type=String,Description="AnnotSV_OMIM_morbid, no further description found">
+##INFO=<ID=AnnotSV_OMIM_morbid_candidate,Number=.,Type=String,Description="AnnotSV_OMIM_morbid_candidate, no further description found">
+##INFO=<ID=AnnotSV_LOEUF_bin,Number=.,Type=String,Description="AnnotSV_LOEUF_bin, no further description found">
+##INFO=<ID=AnnotSV_GnomAD_pLI,Number=.,Type=String,Description="AnnotSV_GnomAD_pLI, no further description found">
+##INFO=<ID=AnnotSV_ExAC_pLI,Number=.,Type=String,Description="AnnotSV_ExAC_pLI, no further description found">
+##INFO=<ID=AnnotSV_ranking_score,Number=.,Type=String,Description="AnnotSV_ranking_score, no further description found">
+##INFO=<ID=AnnotSV_ranking_criteria,Number=.,Type=String,Description="AnnotSV_ranking_criteria, no further description found">
+##INFO=<ID=AnnotSV_ACMG_class,Number=.,Type=String,Description="AnnotSV_ACMG_class, no further description found">
+##INFO=<ID=SVTYPE,Number=1,Type=String,Description="Type of structural variant">
+##INFO=<ID=SVLEN,Number=.,Type=Integer,Description="Difference in length between REF and ALT alleles">
+##INFO=<ID=END,Number=1,Type=Integer,Description="End position of the variant described in this record">
+##INFO=<ID=MATEID,Number=.,Type=String,Description="ID of mate breakends">
+##INFO=<ID=EVENT,Number=1,Type=String,Description="ID of event associated to breakend">
+##INFO=<ID=STRANDS,Number=1,Type=String,Description="Strand orientation of SV breakpoints (++, +-, -+, --)">
+##ALT=<ID=DEL,Description="Deletion">
+##ALT=<ID=DUP,Description="Duplication">
+##ALT=<ID=INV,Description="Inversion">
+##ALT=<ID=INS,Description="Insertion of novel sequence">
+##ALT=<ID=CNV,Description="Copy Number Variable Region">
+##ALT=<ID=BND,Description="Breakend">
+#CHROM	POS	ID	REF	ALT	QUAL	FILTER	INFO	FORMAT	cuteSV-sminimap2-rr_QSBB23_06_v7.9.8_216099_hg38s	sniffles-sminimap2-rr_QSBB23_06_v7.9.8_216099_hg38s	cuteSV-sminimap2-rr_RZ643_v7.9.8_216097_hg38s	sniffles-sminimap2-rr_RZ643_v7.9.8_216097_hg38s	cuteSV-sminimap2-rr_RZ1057_v7.9.8_216098_hg38s	sniffles-sminimap2-rr_RZ1057_v7.9.8_216098_hg38s	cuteSV-sminimap2-rr_USC761_v7.9.8_216102_hg38s	sniffles-sminimap2-rr_USC761_v7.9.8_216102_hg38s
+2	10001	.	N	]CHR3:12639]N	.	.	SVTYPE=BND;1000g3=-;alphamissense_am_pathogenicity=-;alphamissense_am_class=-;clinvar_acc=-;clinvar_disease=-;clinvar_sig=-;dbsnpCommon=-;gnomad_max_freqp=-;gnomad_nfe_freqp=-;gnomadex_max_freqp=-;gnomadex_nfe_freqp=-;cytoBand=p25.3;dgvMerged=1;oreganno=OREG1510935;wgEncodeRegMarkH3k4me1=7;wgEncodeRegMarkH3k4me3=14;wgEncodeRegMarkH3k27ac=5;wgEncodeRegTxn=0;cadd=0;AnnotSV_Closest_right=FAM110C;AnnotSV_Gene_count=0;AnnotSV_B_loss_source=dbVar;AnnotSV_B_loss_coord=chr2:10001-590000;AnnotSV_B_loss_AFmax=0.01;AnnotSV_po_B_loss_someG_coord=chr2:10001-590000,dbVar;AnnotSV_GC_content_left=0.305,(100,N);AnnotSV_GC_content_right=0.310,(99,N);AnnotSV_Repeat_coord_left=2:10006-10174;AnnotSV_Repeat_type_left=(CCCAAC)n;AnnotSV_Repeat_coord_right=2:10006-10174;AnnotSV_Repeat_type_right=(CCCAAC)n;AnnotSV_Gap_left=2:1-10000;AnnotSV_Gap_right=2:1-10000;AnnotSV_ACMG_class=NA	GT:lbegin:lend:lalt:quality:DR:DV:PL:GQ:PRECISE:RE:RNAMES	1/1:10000:10000:]CHR3_12639].:11.8:0:1:12,5,2:3:1:1:NULL	./.:.	./.:.	./.:.	./.:.	./.:.	./.:.	./.:.
+2	10002	.	C	[CHR3:198192703[C	.	.	SVTYPE=BND;1000g3=-;alphamissense_am_pathogenicity=-;alphamissense_am_class=-;clinvar_acc=-;clinvar_disease=-;clinvar_sig=-;dbsnpCommon=-;gnomad_max_freqp=-;gnomad_nfe_freqp=-;gnomadex_max_freqp=-;gnomadex_nfe_freqp=-;cytoBand=p25.3;dgvMerged=1;oreganno=OREG1510935;wgEncodeRegMarkH3k4me1=7;wgEncodeRegMarkH3k4me3=14;wgEncodeRegMarkH3k27ac=5;wgEncodeRegTxn=0;cadd=0;AnnotSV_Closest_right=FAM110C;AnnotSV_Gene_count=0;AnnotSV_po_P_gain_source=dbVar:nssv17976961;AnnotSV_po_P_gain_coord=2:10002-242157305;AnnotSV_po_P_gain_percent=0.00;AnnotSV_B_loss_source=dbVar;AnnotSV_B_loss_coord=chr2:10001-590000;AnnotSV_B_loss_AFmax=0.01;AnnotSV_po_B_loss_someG_coord=chr2:10001-590000,dbVar;AnnotSV_GC_content_left=0.310,(99,N);AnnotSV_GC_content_right=0.315,(98,N);AnnotSV_Repeat_coord_left=2:10006-10174;AnnotSV_Repeat_type_left=(CCCAAC)n;AnnotSV_Repeat_coord_right=2:10006-10174;AnnotSV_Repeat_type_right=(CCCAAC)n;AnnotSV_Gap_left=2:1-10000;AnnotSV_Gap_right=2:1-10000;AnnotSV_ACMG_class=NA	GT:lbegin:lend:lalt:quality:DR:DV:PL:GQ:PRECISE:RE:RNAMES	./.:.	./.:.	./.:10001:10001:[CHR3_198172702[.:29.3:0:3:29,8,1:8:1:3:NULL	./.:.	./.:.	./.:.	./.:10001:10001:[CHR3_198172701[.:38.6:0:4:39,11,0:10:1:4:NULL	./.:.
+3	18325	.	C	CCCTAACCTAGTACCCTTAAGTACCTAGTACCTAGACC	.	.	1000g3=-;alphamissense_am_pathogenicity=-;alphamissense_am_class=-;clinvar_acc=-;clinvar_disease=-;clinvar_sig=-;dbsnpCommon=-;gnomad_max_freqp=-;gnomad_nfe_freqp=-;gnomadex_max_freqp=-;gnomadex_nfe_freqp=-;intGene_impact=intron;intGene_gene=LINC01986;intGene_descr=+ENST00000661675.1:intron2+3494_3495:n.116+3494_116+3495insCCTAACCTAGTACCCTTAAGTACCTAGTACCTAGACC,+NR_110824:intron2+3494_3495:n.110+3494_110+3495insCCTAACCTAGTACCCTTAAGTACCTAGTACCTAGACC,+ENST00000656877.1:intron1+6526_6527:n.48-2232_48-2231insCCTAACCTAGTACCCTTAAGTACCTAGTACCTAGACC,+ENST00000660204.1:intron2+3494_3495:n.953+3494_953+3495insCCTAACCTAGTACCCTTAAGTACCTAGTACCTAGACC,+ENST00000660491.1:intron1+5666_5667:n.893-2566_893-2565insCCTAACCTAGTACCCTTAAGTACCTAGTACCTAGACC,+ENST00000659825.1:intron1+6526_6527:n.32-5436_32-5435insCCTAACCTAGTACCCTTAAGTACCTAGTACCTAGACC;refGene_impact=intron;refGene_gene=LINC01986;refGene_descr=+NR_110824:intron2+3494_3495:n.110+3494_110+3495insCCTAACCTAGTACCCTTAAGTACCTAGTACCTAGACC;chainSelf=1;cytoBand=p26.3;dgvMerged=1;genomicSuperDups=1;wgEncodeRegMarkH3k4me1=0;wgEncodeRegMarkH3k4me3=7;wgEncodeRegMarkH3k27ac=5;wgEncodeRegTxn=0;cadd=0;AnnotSV_Gene_name=LINC01986;AnnotSV_Closest_right=LOC105376921;AnnotSV_Gene_count=1;AnnotSV_po_P_loss_source=dbVar:nssv17649920,dbVar:nssv15755197;AnnotSV_po_P_loss_coord=3:18325-8431056,3:18325-9266171;AnnotSV_po_P_loss_percent=0.00,0.00;AnnotSV_B_gain_source=dbVar;AnnotSV_B_gain_coord=chr3:18324-41328;AnnotSV_B_gain_AFmax=0.01;AnnotSV_B_loss_source=dbVar;AnnotSV_B_loss_coord=chr3:18324-133817,chr3:18324-33326,chr3:18324-513417;AnnotSV_B_loss_AFmax=0.01;AnnotSV_po_B_gain_someG_coord=chr3:18324-41328,dbVar;AnnotSV_po_B_loss_someG_source=chr3:18324-33326,dbVar,;AnnotSV_po_B_loss_someG_coord=chr3:18324-133817,dbVar,chr3:18324-513417,dbVar;AnnotSV_GC_content_left=0.520;AnnotSV_GC_content_right=0.515;AnnotSV_SegDup_left=3:11776-57357;AnnotSV_SegDup_right=3:11776-57357;AnnotSV_ACMG_class=NA	GT:lbegin:lend:lalt:quality:DR:DV:PL:GQ:PRECISE:CIPOS:CILEN:RE:RNAMES	./.:.	./.:.	./.:.	./.:.	1/1:10325:10325:CCTAACCTAGTACCCTTAAGTACCTAGTACCTAGACC:29.3:0:3:29,8,1:8:1:-75,75:-3,3:3:NULL	./.:.	./.:.	./.:.
+4	32905	.	ATATAAAATGAGTTATAAGAAAAAGAAAAATT	A	.	.	1000g3=-;alphamissense_am_pathogenicity=-;alphamissense_am_class=-;clinvar_acc=-;clinvar_disease=-;clinvar_sig=-;dbsnpCommon=-;gnomad_max_freqp=-;gnomad_nfe_freqp=-;gnomadex_max_freqp=-;gnomadex_nfe_freqp=-;chainSelf=1;cytoBand=p16.3;dgvMerged=1;genomicSuperDups=1;wgEncodeRegMarkH3k4me1=7;wgEncodeRegMarkH3k4me3=6;wgEncodeRegMarkH3k27ac=5;wgEncodeRegTxn=4;cadd=0;AnnotSV_Closest_right=ZNF595;AnnotSV_Gene_count=0;AnnotSV_po_P_gain_source=dbVar:nssv18841857,dbVar:nssv15165478,dbVar:nssv15148693,dbVar:nssv15149137;AnnotSV_po_P_gain_coord=4:2-49062177,4:11526-190107724,4:12441-189983286,4:12441-49062027;AnnotSV_po_P_gain_percent=0.00,0.00,0.00,0.00;AnnotSV_po_P_loss_source=dbVar:nssv18330206,dbVar:nssv16254942,dbVar:nssv15140532;AnnotSV_po_P_loss_coord=4:10002-12783377,4:10002-1335080,4:29215-1923781;AnnotSV_po_P_loss_percent=0.00,0.00,0.00;AnnotSV_B_gain_source=dbVar,esv2763806;AnnotSV_B_gain_coord=4:12282-121682,chr4:21300-72486;AnnotSV_B_gain_AFmax=0.0100;AnnotSV_B_loss_source=DDD:12659;AnnotSV_B_loss_coord=4:13237-67868;AnnotSV_B_loss_AFmax=0.0166;AnnotSV_po_B_gain_someG_source=chr4:21300-72486,dbVar;AnnotSV_po_B_gain_someG_coord=4:12282-121682,esv2763806;AnnotSV_po_B_loss_someG_coord=4:13237-67868,DDD:12659;AnnotSV_GC_content_left=0.205;AnnotSV_GC_content_right=0.210;AnnotSV_SegDup_left=4:10001-35805,4:16234-37399,4:25412-37380,4:25701-68810,4:26161-37399;AnnotSV_SegDup_right=4:10001-35805,4:16234-37399,4:25412-37380,4:25701-68810,4:26161-37399;AnnotSV_ENCODE_blacklist_left=4:1-69200;AnnotSV_ENCODE_blacklist_characteristics_left=High,Signal,Region;AnnotSV_ENCODE_blacklist_right=4:1-69200;AnnotSV_ENCODE_blacklist_characteristics_right=High,Signal,Region;AnnotSV_ranking_score=-1.6;AnnotSV_ranking_criteria=1B,(cf,Gene_count,,RE_gene,,-0.60),2F/4O,(cf,B_loss_source,,-1.00),2B,(cf,po_P_loss_source,,HI,,OMIM_morbid,,+0.00,3A,(0,gene,,+0.00),5F,(+0.00);AnnotSV_ACMG_class=1	GT:lbegin:lend:quality:DR:DV:PL:GQ:IMPRECISE:CIPOS:CILEN:RE:STRAND:RNAMES	./.:.	./.:.	./.:.	./.:.	0/0:30905:30936:0.0:18:2:0,32,153:31:1:-18,18:-0,0:2:+-:NULL	./.:.	./.:.	./.:.
+4	87903	.	G	<DEL>	.	.	SVTYPE=DEL;END=88336;SVLEN=-433;1000g3=-;alphamissense_am_pathogenicity=-;alphamissense_am_class=-;clinvar_acc=-;clinvar_disease=-;clinvar_sig=-;dbsnpCommon=-;gnomad_max_freqp=-;gnomad_nfe_freqp=-;gnomadex_max_freqp=-;gnomadex_nfe_freqp=-;intGene_impact=RNAEND;intGene_gene=ZNF595;intGene_descr=+NM_001286052:exon3+2174_down+125:c.*453_*885del,+NM_001286054:exon5+2174_down+125:c.*453_*885del,+NM_001286053:exon2+2174_down+125:c.*453_*885del,+NM_182524:exon4+2174_down+128:c.*453_*885del,+NM_001286052.2:exon3+2174_down+128:c.*453_*885del,+NM_001286054.2:exon5+2174_down+128:c.*453_*885del,+NM_001286053.2:exon2+2174_down+128:c.*453_*885del;refGene_impact=RNAEND;refGene_gene=ZNF595;refGene_descr=+NM_001286054:exon5+2174_down+125:c.*453_*885del,+NM_001286052:exon3+2174_down+125:c.*453_*885del,+NM_001286053:exon2+2174_down+125:c.*453_*885del,+NM_182524:exon4+2174_down+128:c.*453_*885del;chainSelf=1;cytoBand=p16.3;dgvMerged=1;homopolymer_base=T;homopolymer_size=7;rmsk=AluSx3;wgEncodeRegMarkH3k4me1=6;wgEncodeRegMarkH3k4me3=6;wgEncodeRegMarkH3k27ac=6;wgEncodeRegTxn=8;cadd=0;AnnotSV_Gene_name=ZNF595;AnnotSV_Closest_right=LOC124900641;AnnotSV_Gene_count=1;AnnotSV_po_P_gain_source=dbVar:nssv18841857,dbVar:nssv15165478,dbVar:nssv15148693,dbVar:nssv15149137,dbVar:nssv15125120,dbVar:nssv15134956,dbVar:nssv15136789,dbVar:nssv15148117,dbVar:nssv15165480,dbVar:nssv15164282,dbVar:nssv15164281,dbVar:nssv16215300,dbVar:nssv15145847,dbVar:nssv15132087,dbVar:nssv15132302,dbVar:nssv16254944,dbVar:nssv16207938,dbVar:nssv18830986,dbVar:nssv15150724,dbVar:nssv15777261,dbVar:nssv15151365,nssv18326348,dbVar:nssv15150634,dbVar:nssv15142189,dbVar:nssv15149870,nssv15151360,dbVar:nssv17649922,dbVar:nssv15147407,dbVar:nssv15146379,dbVar:nssv15132150,dbVar:nssv15146614,dbVar:nssv15132411,dbVar:nssv15148043,dbVar:nssv15146983,dbVar:nssv15146984,dbVar:nssv15133497,dbVar:nssv18841859;AnnotSV_po_P_gain_coord=4:2-49062177,4:11526-190107724,4:12441-189983286,4:12441-49062027,4:33575-6630786,4:36425-1581567,4:36425-4097002,4:36425-47491595,4:49557-189994495,4:49557-190042611,4:49557-46337053,4:49557-49618881,4:51520-17798196,4:51520-3775116,4:51520-8222798,4:68454-2501306,4:68454-27421802,4:68454-34511072,4:68454-3711872,4:68454-4049889,4:68454-49087344,4:68454-65574904,4:68454-8730129,4:68455-190036318,4:69780-29700973,4:72556-21022414,4:72556-33130620,4:72556-3847154,4:72556-39477144,4:72556-5607083,4:78579-15625573,4:85150-22450018,4:85150-38700366,4:85150-4596207,4:85625-57073230;AnnotSV_po_P_gain_percent=0.00,0.00,0.00,0.00,0.01,0.03,0.01,0.00,0.00,0.00,0.00,0.00,0.00,0.01,0.01,0.02,0.00,0.00,0.01,0.01,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.01,0.00,0.01,0.00,0.00,0.00,0.01,0.00;AnnotSV_po_P_loss_source=dbVar:nssv18330206,dbVar:nssv16254942,dbVar:nssv15140532,dbVar:nssv15129769,dbVar:nssv15124924,dbVar:nssv15139152,dbVar:nssv15136460,dbVar:nssv15138769,dbVar:nssv15136794,dbVar:nssv15139111,dbVar:nssv15145893,dbVar:nssv15145934,dbVar:nssv15134095,dbVar:nssv15147322,dbVar:nssv8639431,dbVar:nssv15164280,dbVar:nssv16208663,dbVar:nssv15123439,dbVar:nssv15135098,dbVar:nssv15146364,dbVar:nssv15121022,dbVar:nssv15119845,dbVar:nssv16207942,dbVar:nssv15151269,dbVar:nssv15149902,dbVar:nssv15146789,dbVar:nssv17976873,dbVar:nssv15151109,dbVar:nssv17957198,dbVar:nssv15137532,dbVar:nssv15148266,dbVar:nssv17956854,dbVar:nssv17976719,dbVar:nssv16254943,dbVar:nssv16207937,dbVar:nssv15152168,dbVar:nssv15141218,dbVar:nssv16254952,dbVar:nssv15150277,dbVar:nssv17976824,dbVar:nssv16254953,dbVar:nssv15139308,dbVar:nssv16207941,dbVar:nssv15138820,nssv16207940,dbVar:nssv16207939,dbVar:nssv18330137,dbVar:nssv18330792,dbVar:nssv17649921,dbVar:nssv15150501,dbVar:nssv15146961,dbVar:nssv15146716,dbVar:nssv15147405,dbVar:nssv15146665,dbVar:nssv15146669,dbVar:nssv15132580,nssv15140019,dbVar:nssv15133490,dbVar:nssv15138802,dbVar:nssv15146272,dbVar:nssv15121023,dbVar:nssv15134826,dbVar:nssv15135107,dbVar:nssv15119851,dbVar:nssv15135086,dbVar:nssv15133634,dbVar:nssv15132407,dbVar:nssv15132408,dbVar:nssv15131910,dbVar:nssv15134794,dbVar:nssv15133489,dbVar:nssv15606061,dbVar:nssv15146661,dbVar:nssv15121687,dbVar:nssv15146276,dbVar:nssv15121217,dbVar:nssv15121218,dbVar:nssv15121034,dbVar:nssv15121032,dbVar:nssv15121033;AnnotSV_po_P_loss_coord=4:10002-12783377,4:10002-1335080,4:29215-1923781,4:33575-2354789,4:33575-4533054,4:36425-1956092,4:36425-3265531,4:36425-3881330,4:36425-3974044,4:36425-7359817,4:36425-9369341,4:37336-15869056,4:37336-3775112,4:37336-9369258,4:44020-19794559,4:49557-2008670,4:49557-24278859,4:49557-8870748,4:51520-1405362,4:56879-14499760,4:56879-2213205,4:56879-3870653,4:68454-10311174,4:68454-10334408,4:68454-13768483,4:68454-14612453,4:68454-1510626,4:68454-15971760,4:68454-1673416,4:68454-1997458,4:68454-20385608,4:68454-20585544,4:68454-20962952,4:68454-2135484,4:68454-2784857,4:68454-3890257,4:68454-4043258,4:68454-5044599,4:68454-5318046,4:68454-5577740,4:68454-5829794,4:68454-6055026,4:68454-6982780,4:68454-8730129,4:68454-9766517,4:68455-12368359,4:68455-2435563,4:68707-18911372,4:71661-15301115,4:71661-29005123,4:72556-10250666,4:72556-12898612,4:72556-15658035,4:72556-17278013,4:72556-2108607,4:72556-2325477,4:72556-2689579,4:72556-28066309,4:72556-3206313,4:72556-3561655,4:72556-3724047,4:72556-3785385,4:72556-4358718,4:72556-4888108,4:72556-5034991,4:72556-5212384,4:72556-5344810,4:72556-6243425,4:72556-7829425,4:75850-8670685,4:78579-10335613,4:78579-3363219,4:85150-17486742,4:85150-1919505,4:85150-2008535,4:85150-4405782,4:85150-7063699,4:85150-7843616;AnnotSV_po_P_loss_percent=0.00,0.03,0.02,0.02,0.01,0.02,0.01,0.01,0.01,0.01,0.00,0.00,0.01,0.00,0.00,0.02,0.00,0.00,0.03,0.00,0.02,0.01,0.00,0.00,0.00,0.00,0.03,0.00,0.03,0.02,0.00,0.00,0.00,0.02,0.02,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.00,0.00,0.00,0.02,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.02,0.02,0.02,0.00,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.00,0.01,0.00,0.02,0.02,0.01,0.01,0.01;AnnotSV_B_gain_source=dbVar,esv2763806;AnnotSV_B_gain_coord=4:12282-121682,chr4:68022-136350,chr4:72078-531192,chr4:72486-125953,chr4:85719-153551;AnnotSV_B_gain_AFmax=0.0100;AnnotSV_B_loss_source=dbVar;AnnotSV_B_loss_coord=chr4:68022-136350,chr4:69108-230411,chr4:72387-210448;AnnotSV_B_loss_AFmax=0.01;AnnotSV_po_B_gain_someG_source=chr4:68022-136350,dbVar,chr4:72486-125953,dbVar,;AnnotSV_po_B_gain_someG_coord=4:12282-121682,esv2763806,chr4:72078-531192,dbVar,chr4:85719-153551,dbVar;AnnotSV_po_B_loss_someG_source=chr4:69108-230411,dbVar,;AnnotSV_po_B_loss_someG_coord=chr4:68022-136350,dbVar,chr4:72387-210448,dbVar;AnnotSV_GC_content_left=0.535;AnnotSV_GC_content_right=0.260;AnnotSV_Repeat_coord_left=4:87716-88019;AnnotSV_Repeat_type_left=AluSx3;AnnotSV_ExAC_synZ=-2.08573739588537;AnnotSV_ExAC_misZ=-0.684191486481177;AnnotSV_LOEUF_bin=6;AnnotSV_GnomAD_pLI=3.0550e-01;AnnotSV_ExAC_pLI=1.7753e-05;AnnotSV_ranking_score=-1.0;AnnotSV_ranking_criteria=1A,(cf,Gene_count,,RE_gene,,+0.00),2F/4O,(cf,B_loss_source,,-1.00),2B,(cf,po_P_loss_source,,HI,,OMIM_morbid,,+0.00,3A,(1,gene,,+0.00),5F,(+0.00);AnnotSV_ACMG_class=1	GT:lbegin:lend:quality:DR:DV:PL:GQ:PRECISE:IMPRECISE:CIPOS:CILEN:RE:STRAND:RNAMES:SUPPORT:STDEV_POS:STDEV_LEN:COVERAGE	./.:.	./.:.	0/0:67903:68336:0.4:12:3:0,10,86:10:.:1:-8,8:-3,3:3:+-:NULL	./.:67913:68342:25:12:3:.:3:1:.:.:.:.:+-:.:3:4.619:4.041:15,15,15,16,16	./.:.	./.:.	./.:.	./.:.
