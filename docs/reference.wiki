@@ -1,4 +1,4 @@
-= Genomecomb 0.111.0 Reference =
+= Genomecomb 0.115.0 Reference =
 
 == Format ==
 cg subcommand ?options? ....
@@ -94,15 +94,18 @@ sample data that can come from various sources.
 
 === Annotation ===
 ; [[cg_annotate|annotate]]: Annotate a variant file with region, gene or variant data
+; [[cg_annotate_AnnotSV|annotate_AnnotSV]]: Annotate a structural variant file using AnnotSV, typically used in addition to the gnomecomb annotations
 ; [[cg_download_biograph|download_biograph]]: download_biograph gene rank data from biograph.
 ; [[cg_download_mart|download_mart]]: Download data from biomart
 ; [[cg_geneannot2reg|geneannot2reg]]: Creates a (region) annotation file based on a genelist with annotations.
+; [[cg_readannotation|readannotation]]
 
 === Validation ===
 ; [[cg_genome_seq|genome_seq]]: Returns sequences of regions in the genome (fasta file), optionally masked for snps/repeats
 ; [[cg_makeprimers|makeprimers]]: Make sequencing primers for Sanger validation experiments
 ; [[cg_makesequenom|makesequenom]]: Make input files for designing sequenom validation experiments
 ; [[cg_primercheck|primercheck]]: check primer sets for multiple amplicons and snps
+; [[cg_sc_ase|sc_ase]]
 ; [[cg_validatesv|validatesv]]
 
 === Variants ===
@@ -142,6 +145,7 @@ in e.g. cg liftregion.
 ; [[cg_bamreorder|bamreorder]]: Changes the order of the contigs/chromosomes in a bam file
 ; [[cg_fastq_split|fastq_split]]: split a (large) fastq file in multiple smaller ones
 ; [[cg_samcat|samcat]]: concatenates sam files outputting to stdout.
+; [[cg_ubam_split|ubam_split]]: split a (large) ubam file in multiple smaller ones
 
 === Format Conversion ===
 ; [[cg_10x2tsv|10x2tsv]]: Converts data in 10x format to the tab-separated format ([[tsv]]).
@@ -185,6 +189,7 @@ LOCUS, VERSION, ACCESSION, KEYWORDS, DEFINITION
 to keyvalue format.
 ; [[cg_long|long]]: Converts data in tsv format from wide format (data for each sample/analysis in separate columns) 
 to long format (data for each sample/analysis in separate lines)
+; [[cg_mm2tsv|mm2tsv]]: Convert data in MatrixMarket (MM) format to tab-separated format ([[tsv]]) format.
 ; [[cg_rtg2tsv|rtg2tsv]]: Converts data in rtg format to tsv format
 ; [[cg_sam2tsv|sam2tsv]]: Converts data in sam format to [[tsv]] format. The original sam header is
 included in the comments. Extra fields in the sam file are kept as
@@ -200,8 +205,10 @@ from the input using the default fields.
 ; [[cg_tsv2fastq|tsv2fastq]]: Converts data in tab-separated format ([[tsv]]) format to fastq format.
 ; [[cg_tsv2gff|tsv2gff]]: Converts data in tab-separated format ([[tsv]]) format to gff format.
 ; [[cg_tsv2gtf|tsv2gtf]]: Converts data in tab-separated format ([[tsv]]) format to gtf format.
+; [[cg_tsv2mm|tsv2mm]]: Convert data in tab-separated format ([[tsv]]) format to the MatrixMarket (MM) format.
 ; [[cg_tsv2sam|tsv2sam]]: Converts data in tab-separated format ([[tsv]]) format to sam,bam or cram format.
 ; [[cg_tsv2vcf|tsv2vcf]]: Converts data in genomecomb tab-separated variant format ([[tsv]]) to vcf.
+; [[cg_var_apply|var_apply]]: Applies the variants in varfile ([[tsv]] format) to the sequencefile in FASTA format.
 ; [[cg_vcf2tsv|vcf2tsv]]: Converts data in vcf format to genomecomb tab-separated variant file ([[tsv]]).
 The command will also sort the tsv appropriately.
 ; [[cg_wide|wide]]: Converts data in tsv format from long format (data for each sample in separate lines) to

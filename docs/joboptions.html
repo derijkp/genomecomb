@@ -66,12 +66,13 @@ to select alternative processing methods.</p>
 sequentially, stopping when an error occurs in a job. It will skip
 any job where the targets were already completed (and the files it
 uses as input were not changed after this completion). While runing
-the command maintains a logfile containing one line with information
-for each job (such as job name, status, starttime, endtime, duration,
-target files), which can be useful to check when an error occurs.
-After a succesful run this logfile is removed unless you specifically
+the command maintains a <a href="logfile.html">logfile</a> containing
+one line with information for each job (such as job name, status,
+starttime, endtime, duration, target files), which can be useful to
+check when an error occurs. After a succesful run this <a
+href="logfile.html">logfile</a> is removed unless you specifically
 specified -d direct or -d 1.</p>
-<h3 id="h1086">distributed run</h3>
+<h3 id="h1094">distributed run</h3>
 <p>An analysis can be run faster by running multiple jobs at the same
 time using multiple cores/threads on one machine (by giving the
 number of cores/threads that may be used to the -d option) or nodes
@@ -83,28 +84,28 @@ If an error occurs in a job, the program will still continue with
 other jobs. Subsequent jobs depending on the results of the failed
 job will also fail, but others may run succesfully. (In this way -d 1
 is different from -d direct).</p>
-<p>The command used to start the analysis will produce a logfile
-(with the extension .submitting) while submitting the jobs. Each job
-gets a line in the logfile, and also produces a number of small files
-(runscript, joblogfile, error output) in directories called log_jobs.
-(The first column in the logfile refers to their location.) These
-small files are normally removed after a successfull analysis (but
-not when there were errors, as they may be useful for debugging).
-When the command is finished submitting, the logfile is updated and
-gets the extension .running. When the run is completed, the logfile
-is again updated and gets the extension .finished if no jobs had
-errors, or .error if it did. You can update the logfile while jobs
-are running using the command:</p>
+<p>The command used to start the analysis will produce a <a
+href="logfile.html">logfile</a> (with the extension .submitting)
+while submitting the jobs. Each job gets a line in the logfile, and
+also produces a number of small files (runscript, joblogfile, error
+output) in directories called log_jobs. (The first column in the
+logfile refers to their location.) These small files are normally
+removed after a successfull analysis (but not when there were errors,
+as they may be useful for debugging). When the command is finished
+submitting, the logfile is updated and gets the extension .running.
+When the run is completed, the logfile is again updated and gets the
+extension .finished if no jobs had errors, or .error if it did. You
+can update the logfile while jobs are running using the command:</p>
 <pre>
 cg job_update logfile
 </pre>
-<h3 id="h2566">local distribution</h3>
+<h3 id="h2578">local distribution</h3>
 <p>Using <b>-d number</b> starts up to <b>number</b> jobs in separate
 processes managed by the submitting command. The submitting command
 must keep running untill all jobs are finished. it will output some
 progress, but you can get more info by updating and checking the log
 file.</p>
-<h3 id="h2866">grid engine distribution</h3>
+<h3 id="h2878">grid engine distribution</h3>
 <p>There are two ways to distribute jobs on a sge cluster: Using
 &quot;<b>-d sge</b>&quot; the submitting command will submit all jobs
 to the Grid Engine as grid engine jobs immediately with proper
@@ -114,8 +115,8 @@ checking the logfile.</p>
 <p>Some clusters limit the number of submitted jobs you can have. As
 the previous method may submit 1000s of jobs, this cannot be used on
 such cluster. You can use an alternative method by specifying the
-options -d &lt;number&gt; -dsubmit sge This method will submit a
-maximum of &lt;number&gt; jobs at a time, managing part of the job
+options <b>-d &lt;number&gt; -dsubmit sge</b> This method will submit
+a maximum of &lt;number&gt; jobs at a time, managing part of the job
 management itself. Using this method, the submit command will stay
 running until all jobs are finished.</p>
 <p>Some tools request multiple cores/slots for one job on a grid
@@ -140,16 +141,17 @@ job_is_first_task  TRUE
 urgency_slots      min
 accounting_summary FALSE
 </pre>
-<h3 id="h4503">slurm distribution</h3>
+<h3 id="h4519">slurm distribution</h3>
 <p>Using &quot;<b>-d slurm</b>&quot; the submitting command will
 submit all jobs to slurm with proper dependencies between the jobs.
 The program itself will stop when all jobs are submitted. You can
 check progress/errors by updating and checking the logfile.</p>
 <p>The alternate submision method (with a limit of concurrently
 submitted jobs) can also be used with slurm by specifying the options
--d &lt;number&gt; -dsubmit slurm.</p>
-<h2 id="h4933">Options</h2>
-<p>List of all options supported by job enabled commands:
+<b>-d &lt;number&gt; -dsubmit slurm</b>.</p>
+<h2 id="h4953">Options</h2>
+<p>List of all options supported by job enabled commands:</p>
+
 <dl>
   <dt>-d value (--distribute)</dt>
   <dd>distribute method, see in description (also -distribute)</dd>
@@ -203,7 +205,8 @@ right amount for all occasions (as it can be highly dependent on
 data). Many genomcomb tools have the options -mem and -time to
 increase the amount requested (vs the default). However not all, so
 the following two generic job options can change these requested
-amounts for any job:
+amounts for any job:</p>
+
 <dl>
   <dt>-dmem</dt>
   <dd>memory value (given as e.g. 2G for 2 gigbyte or 4M for 4
@@ -226,7 +229,7 @@ amounts for any job:
 </pre>
 <p>will set the default requested memory to 2G and time to 2h, but
 for mapping with bwa 10G of memory will be re quested and 10h.</p>
-<h2 id="h8451">Category</h2>
+<h2 id="h8471">Category</h2>
 <p>Options</p>
 </div>
 

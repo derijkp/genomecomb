@@ -61,7 +61,8 @@ multicompar data</p>
 href="cg_process_project.html">cg process_project</a>. As input, the
 command expects a basic genomecomb project directory with sequencing
 data (projectdir) for which the samples have already been processed.</p>
-<p>Some of the steps/commands it uses can be used separately as well:
+<p>Some of the steps/commands it uses can be used separately as well:</p>
+
 <ul>
   <li><a href="cg_pmulticompar.html">cg pmulticompar</a>: combine
   variant data of multiple samples</li>
@@ -118,6 +119,9 @@ data (projectdir) for which the samples have already been processed.</p>
   should be given as a list of files in this option, so enclose in
   quotes. You can still use * as a wildcard, as cg will resolve the
   wildcards itself.</dd>
+  <dt>-extraannot list</dt>
+  <dd>lst of extra annotations to add, currently only AnnotSV (for
+  human SVs) is supported</dd>
   <dt>-keepfields fieldlist</dt>
   <dd>Besides the obligatory fields, include only the fields in
   fieldlist (space separated) in the output multicompar. Default is
@@ -148,7 +152,7 @@ data (projectdir) for which the samples have already been processed.</p>
 <p>This command can be distributed on a cluster or using multiple
 with <a href="joboptions.html">job options</a> (more info with cg
 help joboptions)</p>
-<h2 id="h4336">Category</h2>
+<h2 id="h4441">Category</h2>
 <p>Process</p>
 </div>
 

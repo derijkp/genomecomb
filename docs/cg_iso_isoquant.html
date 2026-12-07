@@ -58,7 +58,8 @@
 <p>The command can be used to call and count isoforms and genes using
 a method based on isoquant (https://github.com/ablab/IsoQuant).</p>
 <p>Following adaptations are done when running isoquant within
-genomecomb
+genomecomb</p>
+
 <ul>
   <li>running is (can be) heavily parallelised in a way that
   distribution over a cluster is also possible</li>
@@ -71,6 +72,10 @@ genomecomb
   reads supporting multiple (N) transcripts are weighed as 1/N ;
   unique: count only reads uniquely supporting one transcript ;
   strict: only unique reads that cover &gt;= 90% of the transcript ;
+  sweighed, sunique, sstrict: same as above, but reads must must have
+  at least one splice junction (i.e. not counting
+  &quot;single-exon&quot; reads, which are more often artefacts;
+  single exon transcripts cannot be detected using these counts) ;
   aweighed, aunique, astrict: same as above, but reads must have
   polyA (detected)</li>
 </ul>
@@ -83,7 +88,7 @@ isoform_counts-isoquant_$preset-$root.tsv if a preset was specified)
 The gene_counts and read_assignments files are named similarly
 (gene_counts-isoquant-$root.tsv and
 read_assignments-isoquant-$root.tsv).</p>
-<h2 id="h1485">Arguments</h2>
+<h2 id="h1722">Arguments</h2>
 
 <dl>
   <dt>bamfile</dt>
@@ -92,7 +97,7 @@ read_assignments-isoquant-$root.tsv).</p>
   <dd>resulting isoform count file instead of default based on bam
   file name</dd>
 </dl>
-<h2 id="h1634">Options</h2>
+<h2 id="h1871">Options</h2>
 
 <dl>
   <dt>-preset preset</dt>
@@ -159,8 +164,8 @@ read_assignments-isoquant-$root.tsv).</p>
   <dt>-cleanup 0/1</dt>
   <dd></dd>
 </dl>
-<h2 id="h4068">Results</h2>
-<h3 id="h4083">read_asignments</h3>
+<h2 id="h4305">Results</h2>
+<h3 id="h4320">read_asignments</h3>
 <p>The read_assignment files returns for each read where it aligns
 and which genes/isoforms it supports. For reads that could have come
 from multiple isoforms/genes, multiple lines are present (one for
@@ -239,7 +244,7 @@ indicate how many isoforms and genes are supported.</p>
   <dt>umicount</dt>
   <dd>number of reads with the same umi (and barcode)</dd>
 </dl>
-<h2 id="h5785">Category</h2>
+<h2 id="h6022">Category</h2>
 <p>RNA</p>
 </div>
 

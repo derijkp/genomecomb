@@ -1,0 +1,112 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN"
+"http://www.w3.org/TR/1999/REC-html401-19991224/loose.dtd">
+
+<html>
+<head>
+<title>format_logfile</title>
+
+<meta http-equiv="content-type" content="text/html; charset=UTF-8">
+<meta name="MSSmartTagsPreventParsing" content="TRUE">
+<meta name="keywords" content="GenomeComb, genome sequencing, genome comparison, filtering, annotation">
+<meta http-equiv="expires" content="-1">
+<meta http-equiv= "pragma" CONTENT="no-cache">
+
+<link rel="stylesheet" href="css/default.css" type="text/css"/> 
+
+<script type="text/javascript">
+
+  var _gaq = _gaq || [];
+  _gaq.push(['_setAccount', 'UA-24207049-1']);
+  _gaq.push(['_trackPageview']);
+
+  (function() {
+    var ga = document.createElement('script'); ga.type = 'text/javascript'; ga.async = true;
+    ga.src = ('https:' == document.location.protocol ? 'https://ssl' : 'http://www') + '.google-analytics.com/ga.js';
+    var s = document.getElementsByTagName('script')[0]; s.parentNode.insertBefore(ga, s);
+  })();
+
+</script>
+</head>
+
+<body bgcolor="#ffffff" text="#000000">
+
+
+<iframe class="ahem"><font color="#808080"><big>[You are using an out of date browser. This site will look better if you <a href="http://www.webstandards.org/upgrade/" target="ala" title="The Web Standards Project's BROWSER UPGRADE initiative.">upgrade</a> to a current browser that supports web standards. The upgrade link will take you to the new versions of Netscape, Explorer, and Opera. Thanks.]</big></font></iframe>
+<a name="top"> </a>
+<div id="top">
+<p class="top"><br>GenomeComb</p>
+</div>
+
+<div id="left">
+<h2 class = "menu_2"><a href="index.html">Home</a></h2>
+<h2 class = "menu_2"><a href="contact.html">Contact</a></h2>
+<h2 class = "menu_2"><a href="install.html">Installation</a></h2>
+<h2 class = "menu_2"><a href="intro.html">Documentation</h2>
+<p class = "menu_mt"><a href="intro.html">Introduction</a></p>
+<p class = "menu_mt"><a href="reference.html">Reference</a></p>
+<p class = "menu_mt"><a href="howto.html">Howtos</a></p>
+</div>
+
+<div id="middle">
+
+<h1 id="h1">genomecomb logfile file</h1>
+<p>Depending on what <a href="joboptions.html">joboptions</a> are
+used, a logfile will be created when running genomecomb commands.
+This logfile is in <a href="tsv.html">tsv</a> format with the
+following fields</p>
+<p>This log file is not continually updated: When starting, all jobs
+get status &quot;submitted&quot; (or &quot;skipped&quot; if the
+targets are already made. During a run, progress is recored in small
+per job files in the log_jobs directory. The log file is only
+(automatically) updated at the end of a run (when all jobs are
+finished) You can update the log file during a run using the
+job_update command: ``` cg job_update logfile ```</p>
+<p>The log file has the following fields:</p>
+
+<dl>
+  <dt>job</dt>
+  <dd>job name, this can be a path</dd>
+  <dt>jobid</dt>
+  <dd>number identifying job in job management system</dd>
+  <dt>status</dt>
+  <dd>status of the job (run cg job_update before checking):
+  finished (job was successful), error (job ended with an error),
+  skipped (job did not have to be started this run because, all
+  targets were already there) submitted (job was submitted), running
+  (job is running)</dd>
+  <dt>submittime</dt>
+  <dd>time the job was submitted</dd>
+  <dt>starttime</dt>
+  <dd>time the job was started</dd>
+  <dt>endtime</dt>
+  <dd>time the job finished</dd>
+  <dt>duration</dt>
+  <dd>time taken</dd>
+  <dt>time_seconds</dt>
+  <dd>time taken in seconds</dd>
+  <dt>targets</dt>
+  <dd>files to make by the job</dd>
+  <dt>msg</dt>
+  <dd>output of the job, possibly error message</dd>
+  <dt>run</dt>
+  <dd>name of the run (will be the same for all jobs)</dd>
+  <dt>cores</dt>
+  <dd>number of cores assigned</dd>
+  <dt>pct_cpu</dt>
+  <dd>percent cpu use (total, so can be e.g. 400 for fully using 4
+  cores)</dd>
+  <dt>maxmem</dt>
+  <dd>maximum memory used in kilobytes</dd>
+  <dt>bytes_read</dt>
+  <dd>number of bytes read for storage by job</dd>
+  <dt>bytes_written</dt>
+  <dd>number of bytes written to storage by job</dd>
+</dl>
+</div>
+
+<div id="right">
+</div>
+
+</body>
+</html>
+

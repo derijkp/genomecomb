@@ -54,9 +54,19 @@ set -x
 
 yuminstall centos-release-scl
 sudo yum upgrade -y
+yuminstall wget
 yuminstall devtoolset-9
 # use source instead of scl enable so it can run in a script
 source /opt/rh/devtoolset-9/enable
+
+cd /build
+wget https://launchpad.net/nme/1.2.2/1.2.2/+download/NME-130323.zip
+rm -rf /build/NME-distrib
+unzip NME-130323.zip
+cd /build/NME-distrib
+make clean
+make
+sudo cp nme /usr/bin/
 
 # locations
 base=/build

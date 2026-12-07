@@ -77,7 +77,8 @@ local database.</p>
 <h2 id="h1409">region file format</h2>
 <p>Region files are used to indicate regions on the genome, and
 potentially associate some name, score, annotation, ... to it. Region
-files contain at least the following fields:
+files contain at least the following fields:</p>
+
 <dl>
   <dt>chromosome</dt>
   <dd>a string indicating the chromosome name.</dd>
@@ -107,7 +108,8 @@ can sort files using the -s option of <a href="cg_select.html">cg
 select</a>. Use -s - to sort using the default expected sort order:
 cg select -s - file sortedfile</p>
 <p>If the normal chromosome, begin, end fields are not present, the
-following alternative fieldnames are also recognized:
+following alternative fieldnames are also recognized:</p>
+
 <dl>
   <dt>chromosome</dt>
   <dd>&quot;chrom&quot;, &quot;chr&quot;, &quot;chr1&quot;,
@@ -127,7 +129,8 @@ following alternative fieldnames are also recognized:
 chromosome, begin and end fields indicate the location of the variant
 in the same way as in region files, while other fields define the
 variant at the location: The following basic fields are present in a
-variant file:
+variant file:</p>
+
 <dl>
   <dt>chromosome</dt>
   <dd>chromosome name.</dd>
@@ -136,7 +139,9 @@ variant file:
   <dt>end</dt>
   <dd>end of the region (half-open coordinates)</dd>
   <dt>type</dt>
-  <dd>type of variation: snp, ins, del, sub are recognised</dd>
+  <dd>type of variation: snp, ins, del, sub, inv (inversion), bnd
+  (breakend), trans (translocation) are recognised (and handled
+  differently) by various command</dd>
   <dt>ref</dt>
   <dd>genotype of the reference sequence at the feature. For large
   deletions, the size of the deletion can be used. Insertions will
@@ -152,7 +157,8 @@ begin, end, type, alt (in that order).</p>
 sample or annotation information, many depending on the variant
 caller used (e.g. <a href="gatk_vars.html">gatk_vars</a> and <a
 href="sam_vars.html">sam_vars</a>). The following fields have
-specific meanings in genomecomb:
+specific meanings in genomecomb:</p>
+
 <dl>
   <dt>sequenced</dt>
   <dd>single letter code describing sequencing status (described
@@ -177,7 +183,8 @@ specific meanings in genomecomb:
   of coverage can differ between different callers</dd>
 </dl>
 <p>genomecomb has 2 options to deal with the presence of multiple
-alternative alleles on the same position:
+alternative alleles on the same position:</p>
+
 <dl>
   <dt>split</dt>
   <dd>Each alternative allele is on a seperate line. e.g. A to G,C
@@ -194,9 +201,10 @@ alternative alleles on the same position:
   allele in a population), this field will contain a comma separated
   list with values in the order as the alt alleles list</dd>
 </dl>
-<h3 id="h6113">sequenced field</h3>
+<h3 id="h6214">sequenced field</h3>
 <p>The sequenced field indicates sequenig status of the variant in
-the sample. The following codes can be found:
+the sample. The following codes can be found:</p>
+
 <dl>
   <dt>u</dt>
   <dd>the position is considered unsequenced in the sample (e.g.
@@ -216,8 +224,9 @@ relatively low quality treshhold (coverage &lt; 5 or quality &lt; 30)
 for considering variants unsequenced (sensitiviy over specificity).
 You can allways apply more stringent quality filtering on the result
 using <a href="cg_select.html">cg select</a>.</p>
-<h3 id="h7045">zyg</h3>
-<p>Possible zyg codes are:
+<h3 id="h7146">zyg</h3>
+<p>Possible zyg codes are:</p>
+
 <dl>
   <dt>m</dt>
   <dd>homozygous; the sample has two times the given alternative
@@ -242,7 +251,7 @@ using <a href="cg_select.html">cg select</a>.</p>
   variant caller could make a zygosity estimate/prediction, but the
   variant call is not of enough quality to consider it sequenced.</dd>
 </dl>
-<h2 id="h7837">Structural variants</h2>
+<h2 id="h7938">Structural variants</h2>
 <p>Structural variants use basically the same format as small
 variants, but are usually in separate files because they are compared
 and queried differently. The only difference is in the extra types
@@ -254,7 +263,8 @@ for an insertion). The alt is indicated by the following patterns,
 where <b>chr:pos</b> gives the location the variant location is
 linked to. (AS for insertions, pos here points to a location between
 bases) <b>s</b> can be pesent to indicate inserted bases in the
-breakpoint:
+breakpoint:</p>
+
 <ul>
   <li>.s[chr:pos[ The sequence starting after <b>chr:pos</b> is added
   after the variant location</li>
@@ -265,7 +275,7 @@ breakpoint:
   <li>[chr:pos[s. The (reverse complement of) sequence after
   <b>chr:pos</b> is joined before the variant location</li>
 </ul>
-<h2 id="h8984">multicompar file</h2>
+<h2 id="h9085">multicompar file</h2>
 <p>In a multicompar file, data for different samples is present in
 one file, so they can be compared. Fields that are specific to a
 sample have the samplename added to the fieldname separated by a
@@ -275,7 +285,8 @@ different methods (aligners, variant callers). This is indicated
 using fieldname-methods-sample. (The methods-sample part is called
 the anlysis.)</p>
 <p>A small example multicompar variant file with two samples would
-contain the following fields
+contain the following fields</p>
+
 <dl>
   <dt>chromosome</dt>
   <dd>chromosome name.</dd>
@@ -311,11 +322,12 @@ contain the following fields
   <dt>alleleSeq2-gatkh-rdsbwa-sample2</dt>
   <dd>genotype of variant at other allele in sample2</dd>
 </dl>
-<h2 id="h10563">tab based bioinformatics formats</h2>
+<h2 id="h10664">tab based bioinformatics formats</h2>
 <p>Some formats used in bioinformatics contain data in a tab
 separated format where the header does not conform to the tsv specs.
 Most Genomecomb commands will detect and support some of these
-alternative comments/header styles:
+alternative comments/header styles:</p>
+
 <dl>
   <dt>sam</dt>
   <dd>starts with &quot;@HD VN&quot;, header lines start with @,
@@ -329,7 +341,7 @@ alternative comments/header styles:
   <dd>header line is preceeded by an empty line and starts with a
   &gt; character</dd>
 </dl>
-<h2 id="h11208">metadata in comments format</h2>
+<h2 id="h11309">metadata in comments format</h2>
 <p>The following conventions are used by genomecomb for storing
 metadata in the comments of a tsv file: The comment character (#) is
 followed by a keyword and a value separated by a tab character, e.g.

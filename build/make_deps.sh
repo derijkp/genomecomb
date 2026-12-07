@@ -208,7 +208,7 @@ if [ ! -f "/build/lib/libbz2.a" ] ; then
     cp /build/bzip2-$bzip2version/*.h /build/include
     cp bzip2 /io/extern$ARCH/bzip2
     strip /io/extern$ARCH/bzip2
-    ln -s bzip2 bzcat
+    ln -sf bzip2 bzcat
     cp bzcat /io/extern$ARCH/bzcat
     source /hbb_exe/activate
 fi
@@ -300,7 +300,7 @@ if [ $all -eq 1 || ! -f /io/extern$ARCH/tabix ] || [ ! -f /io/extern$ARCH/bgzip 
 
     htsversion=1.23.1
     # also a library, needs -fPIC, so compile as lib
-    cg /build
+    cd /build
     source /hbb_shlib/activate
     download https://github.com/samtools/htslib/releases/download/$htsversion/htslib-$htsversion.tar.bz2
     cd /build/htslib-$htsversion
@@ -370,8 +370,8 @@ if [ $all -eq 1 || ! -f /io/extern$ARCH/bwa ] ; then
     cp bwa /io/extern$ARCH/bwa-$bwaversion-$arch
     strip /io/extern$ARCH/bwa-$bwaversion-$arch
     cd /io/extern$ARCH/
-    ln -s bwa-$bwaversion-$arch bwa
-    ln -s bwa-$bwaversion-$arch bwa-$bwaversion
+    ln -sf bwa-$bwaversion-$arch bwa
+    ln -sf bwa-$bwaversion-$arch bwa-$bwaversion
 fi
 
 # ea-utils

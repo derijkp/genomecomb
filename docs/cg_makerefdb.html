@@ -73,7 +73,9 @@ and adding (much) more annotations not coming from UCSC.</p>
 the downloads, and can be important for specific analysis. These are
 best supplied: The <b>-organelles</b> option lists chromosomes that
 are (actually) organelle genomes (these are treated differently e.g.
-by scywalker analysis)</p>
+by scywalker analysis) The <b>-rDNA</b> option lists genomic
+locations that are rDNA clusters. (these are also treated
+differently)</p>
 <p>When distributing over chromosomes (or regions), by default alt
 and unplaced chromosomes (usually small) are grouped together. This
 default relies on the fact that these (often) contain a
@@ -88,13 +90,13 @@ group named after the match. The resulting file
 genomeseq.groupchromosomes in the reference directory can be manually
 adjusted after creation (it is a tsv file with assignments of each
 chromosome to a group).</p>
-<h2 id="h2098">Arguments</h2>
+<h2 id="h2204">Arguments</h2>
 
 <dl>
   <dt>dbdir</dt>
   <dd>name/path of result directory</dd>
 </dl>
-<h2 id="h2154">Options</h2>
+<h2 id="h2260">Options</h2>
 
 <dl>
   <dt>-genomeurl url</dt>
@@ -103,6 +105,9 @@ chromosome to a group).</p>
   <dt>-organelles list</dt>
   <dd>list of chromosome names that are organelle genomes (these
   are treated differently e.g. by scywalker analysis)</dd>
+  <dt>-rDNA list</dt>
+  <dd>list of regions that contain rDNA clusters (these can be
+  treated differntly e.g. by scywalker analysis)</dd>
   <dt>-pseudoautosomal list</dt>
   <dd>list of pseudoautosomal regions</dd>
   <dt>-groupchromosomes list</dt>
@@ -130,7 +135,7 @@ chromosome to a group).</p>
 <p>This command can be distributed on a cluster or using multiple
 with <a href="joboptions.html">job options</a> (more info with cg
 help joboptions)</p>
-<h2 id="h2859">Example</h2>
+<h2 id="h3083">Example</h2>
 <p>The following example downloads the C. elegans ce11 reference
 sequence and some annotation databases. It will distribute processing
 of the data over 4 cores (-d 4).</p>
@@ -152,7 +157,7 @@ cg makerefdb -d 4 -v 2 \
     /complgen/refseq/ce11
 
 </pre>
-<h2 id="h3421">Category</h2>
+<h2 id="h3645">Category</h2>
 <p>Process</p>
 </div>
 

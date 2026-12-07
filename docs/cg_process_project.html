@@ -95,7 +95,8 @@ process_sample</a>.</p>
 <p>In the final step process_project will call <a
 href="cg_process_multicompar.html">cg process_multicompar</a> to
 combine sample results in the subdirectory compar. Different result
-files may be present depending on the type of analysis:
+files may be present depending on the type of analysis:</p>
+
 <dl>
   <dt>annot_compar-projectname.tsv</dt>
   <dd>multicompar file containing information for all variants in
@@ -169,8 +170,14 @@ option (options given later overrule previous ones).</p>
   <dt>-aligners aligner (-a)</dt>
   <dd>use the given aligner for mapping to the reference genome
   (default bwa) Currently supported are: bwa, bowtie2, minimap2_sr,
-  minimap2, minimap2_pb, minimap2_asm20, ngmlr ; for rna-seq: star,
-  star_2p, hisat2, minimap2_splice, minimap2_splicehq</dd>
+  minimap2, minimap2_pb, minimap2_hifi, minimap2_sr,
+  minimap2_&lt;preset&gt; , ngmlr; for rna-seq: star, star_2p,
+  hisat2, minimap2_splice, minimap2_splicehq, minimap2_splicesens</dd>
+  <dt>-nohardclips 0/1</dt>
+  <dd>if 1, aligners (that support it) will allways use
+  softclipping instead of hardclipping. By default it is 0
+  (hardclipping allowed) unless remora is given as a methylation
+  caller (as hardclipping can cause invalid methylation tags)</dd>
   <dt>-ali_keepcomments 1/0</dt>
   <dd>set to 1 to transfer sequence comments in the source fastq or
   ubams to the alignment (default don't keep for fastq, keep for
@@ -197,14 +204,23 @@ option (options given later overrule previous ones).</p>
   <dt>-varcallers varcallers</dt>
   <dd>(space separated) list of variant callers to be used (default
   &quot;gatkh strelka&quot;). Currently supported are: gatk, gatkh
-  (haplotype caller), strelka, sam, freebayes, bcf, longshot, clair3,</dd>
+  (haplotype caller), strelka, sam, freebayes, bcf, longshot, clair3,
+  clair3_pacbio</dd>
+  <dt>-var_mindepth integer</dt>
+  <dd>improve speed by skipping calling variants in regions with a
+  depth below the value given here (default 5). Only applies to
+  variant callers that support -regionfile (gatk, clair3, ...) Set to
+  0 to call all regions even for those variant callers.</dd>
   <dt>-svcallers svcallers</dt>
   <dd>(space separated) list of structural variant callers to be
   used (default empty). Currently supported are: manta, lumpy, gridds
   sniffles, cuteSV, npinv</dd>
   <dt>-methcallers methcallers</dt>
   <dd>(space separated) list of methylation callers to be used
-  (default empty). Currently supported are: nanopolish</dd>
+  (default empty). Currently supported are: nanopolish, remora. The
+  remora option only processes the methylation information using
+  modkit (actual remora analysis must have been done before, with
+  methylation data present in the source unaligned bams)</dd>
   <dt>-reftranscripts reftranscripts</dt>
   <dd>file with reference transcripts for isoform calling. (default
   empty -&gt; finds default in refdb) Currently supported are: flair,
@@ -218,7 +234,9 @@ option (options given later overrule previous ones).</p>
   the resulting isoforms of all per sample runs using the isoform
   caller (so must be in -isocallers) are combined, and each sample is
   recalled with the combination of isoforms (including novel ones
-  found in at least 2 samples default) as reference</dd>
+  found in at least 2 samples default) as reference note: use the
+  full name of the isoform caller, i.e. including the preset, e.g.
+  isoquant_sc</dd>
   <dt>-iso_joint_min integer</dt>
   <dd>minimum number of samples an isoform has to be found in to be
   included in the joint analysis</dd>
@@ -227,9 +245,17 @@ option (options given later overrule previous ones).</p>
   (that are treated differently in some analysis) If not given
   explicitely, the ones indicated in the file
   $refdb/extra/reg_*_organelles.tsv (if present) will be used</dd>
+  <dt>-rDNA locations</dt>
+  <dd>(space separated) list of genomic locations that are rDNA
+  clusters (that are treated differently in some analysis) If not
+  given explicitely, the ones indicated in the file
+  $refdb/extra/reg_*_rDNA.tsv (if present) will be used</dd>
   <dt>-counters counters</dt>
   <dd>(space separated) list of counter programs to be used for
   rna-seq data. Currently supported are: rnaseqc, qorts</dd>
+  <dt>-extraannot list</dt>
+  <dd>lst of extra annotations to add, currently only AnnotSV (for
+  human SVs) is supported</dd>
   <dt>-split 1/0</dt>
   <dd>split multiple alternative genotypes over different line</dd>
   <dt>-downsampling_type NONE/ALL_READS/BY_SAMPLE/</dt>
@@ -241,7 +267,7 @@ option (options given later overrule previous ones).</p>
   href="cg_process_reports.html">cg process_reports</a>): fastqstats
   fastqc flagstat_reads flagstat_alignments samstats alignedsamstats
   unalignedsamstats histodepth vars hsmetrics covered histo
-  predictgender singlecell</dd>
+  predictgender somalier singlecell</dd>
   <dt>-m maxopenfiles (-maxopenfiles)</dt>
   <dd>The number of files that a program can keep open at the same
   time is limited. pmulticompar will distribute the subtasks thus,
@@ -322,7 +348,8 @@ option (options given later overrule previous ones).</p>
   used in the per sample output.</dd>
 </dl>
 <p>Following options are available for singlecell or bulk UMI
-corrected analysis:
+corrected analysis:</p>
+
 <dl>
   <dt>-singlecell o/1/ontr10x</dt>
   <dd>set to 1 or ontr10x for (scywalker) long read single cell
@@ -347,20 +374,27 @@ corrected analysis:
   <dd>size of the barcode (default 16 for singlecell)</dd>
   <dt>-sc_umisize number</dt>
   <dd>size of the UMI (default 12 for singlecell)</dd>
-  <dt>-addumis 0/1</dt>
+  <dt>-sc_barcodemethod method</dt>
+  <dd>default &quot;normal&quot;, use &quot;filter&quot; for
+  filtering out some common artefacts, Use bde, bd1 or bd2 for
+  BD-rhapsody enhanced, V1, and enhanced V2 respectively. For
+  BD-rhapsody, also use the -sc_whitelist bde option (to use included
+  whitelists)</dd>
+  <dt>-addumis 0/1/RX</dt>
   <dd>when 1, add barcode and UMI info to reads for bulk
   sequencing, in (bulk) isoquant analysis umicounts will be added in
   the results (barcodes are not used) You can use -sc_adaptorseq,
   -sc_barcodesize and -sc_umisize to change how barcodes and UMIs are
   searched (default for -addumis is
-  GATCGGAAGAGCACACGTCTGAACTCCAGTCAC,8,12)</dd>
+  GATCGGAAGAGCACACGTCTGAACTCCAGTCAC,8,12) If RX, the UMI sequence
+  should be in the ubam under the RX tag</dd>
 </dl>
 <p>This command can be distributed on a cluster or using multiple
 cores with <a href="joboptions.html">job options</a> (more info with
 cg help joboptions) The option -distrreg can be used to allow a
 greater distribution by doing some analyses (variantcalling,
 annotations) split by region (chromosomes) and combining the results</p>
-<h2 id="h14496">Sample specific options</h2>
+<h2 id="h16068">Sample specific options</h2>
 <p>Different options can be given to different samples within the
 same experiment run by storing a file named <b>options.tsv</b> in the
 experiment/project dir with the following fields: sample option value</p>
@@ -375,7 +409,7 @@ of different technologies (e.g. ont and srs) in one run. Beware that
 presets just change base/default settings; Options explicitely given
 on the process_project commandline will overrule settings from a
 preset, even if sample specific).</p>
-<h2 id="h15395">Dependencies</h2>
+<h2 id="h16967">Dependencies</h2>
 <p>Some of the programs used in this workflow are not distributed
 with genomecomb itself (e.g. gatk, strelka) and should be installed
 separately. To make this easier, they are available as portable
@@ -383,11 +417,11 @@ application directories from the [genomecomb
 website](https://derijkp.github.io/genomecomb/install.html) or can be
 directly installed using the <a href="cg_install.html">cg install</a>
 command.</p>
-<h2 id="h15789">Example</h2>
+<h2 id="h17361">Example</h2>
 <pre>
 cg process_project -d sge testproject /complgen/refseq/hg19
 </pre>
-<h2 id="h15872">Category</h2>
+<h2 id="h17444">Category</h2>
 <p>Process</p>
 </div>
 

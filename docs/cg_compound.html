@@ -58,8 +58,11 @@
 <p>This command helps in finding potential compound heterozygosity in
 a variantfile: It searches for 2 (or more) variants (limited by given
 criteria) affecting the same trasncript/gene in one sample or
-analysis. The command does not take into account phasing (yet): Even
-if both variants are in cis they will be reported.</p>
+analysis. By default the command does not take into account phasing):
+Even if both variants are in cis they will be reported. If there are
+&quot;genotypes&quot; fields in the data, you can use the -phasing
+option to add information to the possible compounds if they were
+found in both phases.</p>
 <p>The input is a <a href="format_tsv.html">variant file</a> <a
 href="cg_annotate.html">annotated</a> with gene information. First a
 secundary result file (named &lt;resultfile_base&gt;-genelist.tsv) is
@@ -68,7 +71,8 @@ multiple variants and the samples in which multiple variants affect
 the gene.</p>
 <p>The final result file is a variant file containing only variants
 involved in a compound interaction. The following extra fields are
-added:
+added:</p>
+
 <dl>
   <dt>transcripts</dt>
   <dd>shows the transcripts that are affected by multiple variants
@@ -78,8 +82,15 @@ added:
   compound in this sample, the field gives the number of variants
   affecting the same transcript in this sample. It is empty if the
   variant is not in a compound with other variants in this sample.</dd>
+  <dt>compoundphase-&lt;sample&gt;</dt>
+  <dd>(optional) this is &quot;b&quot; if variants were detected
+  (in the phased variants, according to the given criteria) in both
+  phases; &quot;u&quot; is given if not &quot;b&quot; and there were
+  unphased variants in the set; &quot;1&quot; if there were only
+  variants in the first phase (and no unphased); &quot;2&quot; if
+  there were only variants in the second phase (and no unphased);</dd>
 </dl>
-<h3 id="h1310">impact</h3>
+<h3 id="h1833">impact</h3>
 <p>By default, only variants causing a coding missense (CDSMIS) or
 higher in the transcript are counted. Higher here means further down
 in the gene impacts list given in <a
@@ -88,7 +99,7 @@ href="cg_annotate.html">annotated</a>).</p>
 -impact option. It accepts a (comma separated) list of impacts. You
 can also use wildcards (e.g. CDS*) or &gt; to select multiple
 impacts, e.g. &quot;&gt;=CDSMIS&quot;</p>
-<h3 id="h1737">Criteria</h3>
+<h3 id="h2260">Criteria</h3>
 <p>Not all variants are counted towards a compound hit in a sample.
 variants must fulfill a number of quality criteria (in the analysis).
 By default the criteria used are simply that a variant genotype must
@@ -118,7 +129,7 @@ $sequenced-gatkh-bwa == &quot;v&quot; and $sequenced-strelka-bwa == &quot;v&quot
 </pre>
 <p>When doing per sample analysis, the -criteria argument must be
 provided.</p>
-<h2 id="h2860">Arguments</h2>
+<h2 id="h3383">Arguments</h2>
 
 <dl>
   <dt><b>variantfile</b></dt>
@@ -126,7 +137,7 @@ provided.</p>
   <dt><b>resultfile</b></dt>
   <dd>file to which the results will be saved</dd>
 </dl>
-<h2 id="h3000">Options</h2>
+<h2 id="h3523">Options</h2>
 
 <dl>
   <dt>-geneset geneset</dt>
@@ -148,6 +159,12 @@ provided.</p>
   meaning you will get e.g. compound-gatkh-bwa-sample1,
   compound-strelka-bwa-sample1, compound-gatkh-bwa-sample2, ... If
   set to <b>sample</b>, compounds will be search per sample.</dd>
+  <dt>-phasing field</dt>
+  <dd>For per analysis, you can specify &quot;genotypes&quot; or
+  &quot;g&quot; or &quot;1&quot; to add phasing info to the result.
+  The fields genotypes-&lt;analysis&gt; will be used for determining
+  phase. For per sample analysis, you have to specify which genotypes
+  (analysis) will be used, e.g. genotypes-clair3-sminimap2</dd>
   <dt>-samples samples</dt>
   <dd>a space-separated list of samples, only look in samples given
   by this parameter If given, -per sample analysis is used. if you
@@ -160,7 +177,7 @@ provided.</p>
   <dd>directory with reference databases; this is needed if the
   annotcomparfile is not annotated (e.g. a vcf file)</dd>
 </dl>
-<h2 id="h4462">Category</h2>
+<h2 id="h5286">Category</h2>
 <p>Analysis</p>
 </div>
 

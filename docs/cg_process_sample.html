@@ -135,8 +135,14 @@ option (options given later overrule previous ones).</p>
   <dt>-aligners aligner (-a)</dt>
   <dd>use the given aligner for mapping to the reference genome
   (default bwa) Currently supported are: bwa, bowtie2, minimap2_sr,
-  minimap2, ngmlr ; for rna-seq: star, star_2p, hisat2,
-  minimap2_splice</dd>
+  minimap2, minimap2_pb, minimap2_hifi, minimap2_sr,
+  minimap2_&lt;preset&gt; , ngmlr; for rna-seq: star, star_2p,
+  hisat2, minimap2_splice, minimap2_splicehq, minimap2_splicesens</dd>
+  <dt>-nohardclips 0/1</dt>
+  <dd>if 1, aligners (that support it) will allways use
+  softclipping instead of hardclipping. By default it is 0
+  (hardclipping allowed) unless remora is given as a methylation
+  caller (as hardclipping can cause invalid methylation tags)</dd>
   <dt>-ali_keepcomments 1/0</dt>
   <dd>set to 1 to transfer sequence comments in the source fastq or
   ubams to the alignment (default don't keep for fastq, keep for
@@ -160,16 +166,23 @@ option (options given later overrule previous ones).</p>
   <dt>-varcallers varcallers</dt>
   <dd>(space separated) list of variant callers to be used (default
   &quot;gatkh strelka&quot;). Currently supported are: gatk, gatkh
-  (haplotype caller), strelka, sam, freebayes, bcf, longshot, clair3,</dd>
+  (haplotype caller), strelka, sam, freebayes, bcf, longshot, clair3,
+  clair3_pacbio</dd>
+  <dt>-var_mindepth integer</dt>
+  <dd>improve speed by skipping calling variants in regions with a
+  depth below the value given here (default 5). Only applies to
+  variant callers that support -regionfile (gatk, clair3, ...) Set to
+  0 to call all regions even for those variant callers.</dd>
   <dt>-svcallers svcallers</dt>
   <dd>(space separated) list of structural variant callers to be
   used (default empty). Currently supported are: manta, lumpy, gridds
   sniffles, cuteSV, npinv</dd>
   <dt>-methcallers methcallers</dt>
   <dd>(space separated) list of methylation callers to be used
-  (default empty). Currently supported are: nanopolish remora (actual
-  remora analysis must have been done before, with methylation data
-  present in the source unaligned bams)</dd>
+  (default empty). Currently supported are: nanopolish, remora The
+  remora option only processes the methylation information using
+  modkit (actual remora analysis must have been done before, with
+  methylation data present in the source unaligned bams)</dd>
   <dt>-reftranscripts reftranscripts</dt>
   <dd>file with reference transcripts for isoform calling. (default
   empty -&gt; finds default in refdb) Currently supported are: flair,
@@ -183,6 +196,11 @@ option (options given later overrule previous ones).</p>
   (that are treated differently in some analysis) If not given
   explicitely, the ones indicated in the file
   $refdb/extra/reg_*_organelles.tsv (if present) will be used</dd>
+  <dt>-rDNA rDNA</dt>
+  <dd>(space separated) list of genomic locations that are rDNA
+  clusters (that are treated differently in some analysis) If not
+  given explicitely, the ones indicated in the file
+  $refdb/extra/reg_*_rDNA.tsv (if present) will be used</dd>
   <dt>-counters counters</dt>
   <dd>(space separated) list of counter programs to be used for
   rna-seq data. Currently supported are: rnaseqc, qorts</dd>
@@ -196,7 +214,7 @@ option (options given later overrule previous ones).</p>
   separated list. Possible reports are: fastqstats fastqc
   flagstat_reads flagstat_alignments samstats alignedsamstats
   unalignedsamstats histodepth vars hsmetrics covered histo
-  predictgender</dd>
+  predictgender somalier singlecell</dd>
   <dt>-m maxopenfiles (-maxopenfiles)</dt>
   <dd>The number of files that a program can keep open at the same
   time is limited. pmulticompar will distribute the subtasks thus,
@@ -248,7 +266,8 @@ option (options given later overrule previous ones).</p>
   calculated for this region</dd>
 </dl>
 <p>Following options are available for singlecell or bulk UMI
-corrected analysis:
+corrected analysis:</p>
+
 <dl>
   <dt>-singlecell o/1/ontr10x</dt>
   <dd>set to 1 or ontr10x for (scywalker) long read single cell
@@ -273,22 +292,29 @@ corrected analysis:
   <dd>size of the barcode (default 16 for singlecell)</dd>
   <dt>-sc_umisize number</dt>
   <dd>size of the UMI (default 12 for singlecell)</dd>
-  <dt>-addumis 0/1</dt>
+  <dt>-sc_barcodemethod method</dt>
+  <dd>default &quot;normal&quot;, use &quot;filter&quot; for
+  filtering out some common artefacts, Use bde, bd1 or bd2 for
+  BD-rhapsody enhanced, V1, and enhanced V2 respectively. For
+  BD-rhapsody, also use the -sc_whitelist bde option (to use included
+  whitelists)</dd>
+  <dt>-addumis 0/1/RX</dt>
   <dd>when 1, add barcode and UMI info to reads for bulk
   sequencing, in (bulk) isoquant analysis umicounts will be added in
   the results (barcodes are not used) You can use -sc_adaptorseq,
   -sc_barcodesize and -sc_umisize to change how barcodes and UMIs are
   searched (default for -addumis is
-  GATCGGAAGAGCACACGTCTGAACTCCAGTCAC,8,12)</dd>
+  GATCGGAAGAGCACACGTCTGAACTCCAGTCAC,8,12) If RX, the UMI sequence
+  should be in the ubam under the RX tag</dd>
 </dl>
 <p>This command can be distributed on a cluster or using multiple
 cores with <a href="joboptions.html">job options</a> (more info with
 cg help joboptions) The option -distrreg can be used to allow a
 greater distribution by doing some analyses (variantcalling,
 annotations) split by region (chromosomes) and combinfing the results</p>
-<h2 id="h11062">Sample types</h2>
+<h2 id="h12370">Sample types</h2>
 <p>Several types of sample data are supported:</p>
-<h3 id="h11127">(targeted) shotgun sequencing</h3>
+<h3 id="h12435">(targeted) shotgun sequencing</h3>
 <p>For Illumina sequencing the starting raw data for the sample is
 fastq files. These should be in a subdirectory of the sampledir named
 fastq. They can also be in a directory ori in the sampledir, in which
@@ -349,7 +375,7 @@ reg_cluster-strelka-rdsbwa-S0489.tsv</p>
 by the presence of a file named reg_targets.tsv (or matching
 reg_*_targets*.tsv) in the sampledir (or the option -targetfile). If
 present, coverage statistics will be calculated for this region.</p>
-<h3 id="h14060">ONT/nanopore sequencing</h3>
+<h3 id="h15368">ONT/nanopore sequencing</h3>
 <p>For ONT genome/targeted sequencing analysis similar steps are
 performed, but using the ont preset other programs and settings are
 selected, e.g. minimap2 for alignment, clair3 for (small) variant
@@ -360,7 +386,7 @@ fastqs in it per sample, but can also use unaligned bam files (in a
 direcory named ubam). You would typically use ubams instead of fastq
 to include methylation calling data produced by remora/dorado at the
 basecalling step.</p>
-<h3 id="h14707">Amplicon sequencing</h3>
+<h3 id="h16015">Amplicon sequencing</h3>
 <p>Amplicon sequencing samples are indicated by the presence of a
 file named reg_amplicons.tsv (or matching reg_*_amplicons*.tsv) in
 the sampledir. If the option -amplicons is given to the command, a
@@ -369,7 +395,8 @@ used. If an ampliconfile (or link) already exists in the sampledir,
 it will NOT be overwritten! (only a warning given).</p>
 <p>An amplicon file is a <a href="tsv.html">tsv</a> file indicating
 the genomic location of the amplicons It must have the following
-fields:
+fields:</p>
+
 <dl>
   <dt>chromosome</dt>
   <dd>chromosome of amplicon</dd>
@@ -397,11 +424,12 @@ the expected amplicons in the bam file. (This is done by replacing
 the sequence by Ns and reducing quality to 0 for these positions)</p>
 <p>Several options use different defaults when amplicon sequencing is
 specified (-removeduplicates 0 -removeskew 0 -dt NONE).</p>
-<h3 id="h16340">Complete Genomics sequencing</h3>
+<h3 id="h17648">Complete Genomics sequencing</h3>
 <p>Complete Genomics source data is already aligned and variant
 called. The region and variant information is converted to a similar
 format as use for (Illumina) shotgun sequencing, with some
-differences:
+differences:</p>
+
 <ul>
   <li>Naming uses a cg-cg- prefix: var-cg-cg-sample1.tsv,
   sreg-cg-cg-sample1.tsv, reg_cluster-cg-cg-S0489.tsv, ...</li>
@@ -412,20 +440,20 @@ differences:
   <li>CG data can include structural variant (cgsv-sample.tsv) and
   CNV (cgcnv-sample.tsv) calls</li>
 </ul>
-<h3 id="h16964">RNA-seq (rseq)</h3>
+<h3 id="h18272">RNA-seq (rseq)</h3>
 <p>Similar to genome analysis, the source data is either fastqs in a
 directory fastq or unaligned bams in a ubam directory. In addition to
 variant calls, the short read preset (rseq) will also produce a gene
 count matrix using QoRTs (changable to e.g. rnaseqc for human) and
 the ONT preset (ontr) will add isoform predictions and counts to
 this.</p>
-<h3 id="h17331">Precalculated data</h3>
+<h3 id="h18639">Precalculated data</h3>
 <p>The sampledir may contain precalculated data data from other
 pipelines. If these are in the correct format, they will be
 integrated in the project. vcf files (var-*.vcf) in the ori
 subdirectory of the sample will be converted to tsv files, and their
 variants included in the multicompar.</p>
-<h2 id="h17646">Category</h2>
+<h2 id="h18954">Category</h2>
 <p>Process</p>
 </div>
 

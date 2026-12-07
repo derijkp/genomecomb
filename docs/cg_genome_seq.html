@@ -51,18 +51,18 @@
 
 <h1 id="h1">genome_seq</h1>
 <h2 id="h18">Format</h2>
-<p>cg genome_seq ?options? regionfile/regions dbdir ?outfile?</p>
-<h2 id="h91">Summary</h2>
+<p>cg genome_seq ?options? regionfile/regions dbdir/fasta ?outfile?</p>
+<h2 id="h97">Summary</h2>
 <p>Returns sequences of regions in the genome (fasta file),
 optionally masked for snps/repeats</p>
-<h2 id="h198">Description</h2>
+<h2 id="h204">Description</h2>
 <p>This command returns the sequences of the genomic regions given in
 the file regionfile in fasta format (to stdout or to a file outfile).
 Regionfile is a tab delimited file with at least following columns:
 chromosome begin end. Repeatmasker repeats are softmasked (lower
 case) in the output sequences. Optionally you can hardmask repeats,
 and soft or hardmask known (dbsnp) variants based on frequency.</p>
-<h2 id="h619">Arguments</h2>
+<h2 id="h625">Arguments</h2>
 
 <dl>
   <dt><b>regionfile</b></dt>
@@ -76,9 +76,11 @@ and soft or hardmask known (dbsnp) variants based on frequency.</p>
   formats are accepted: 'chr1:100-200,chr2:100-200' 'chr1 100 200
   chr2 100 200' 'chr1-100-200 chr2-100-200'</dd>
   <dt><b>dbdir</b></dt>
-  <dd>directory containing reference genomes and variation data</dd>
+  <dd>directory containing reference genomes and variation data.
+  Alternatively you can give a fasta genome reference file, but in
+  this case not all options (variant masking, etc.) work.</dd>
 </dl>
-<h2 id="h1190">Options</h2>
+<h2 id="h1318">Options</h2>
 
 <dl>
   <dt><b>-f freq</b> (--freq)</dt>
@@ -121,7 +123,8 @@ and soft or hardmask known (dbsnp) variants based on frequency.</p>
   created fasta file map to which regions in the genome</dd>
   <dt><b>--namefield namefield</b></dt>
   <dd>entries in the map file will have a name obtained from the
-  <b>namefield</b> column in the region file</dd>
+  <b>namefield</b> column in the region file (ps. use -id for
+  changing the name/id used in the fasta file created)</dd>
   <dt><b>-cn concatname</b> (--concatname)</dt>
   <dd>The concatname wil be the name of sequence in the fasta file
   generated (if not given, the name will be based on the file)</dd>
@@ -157,7 +160,7 @@ and soft or hardmask known (dbsnp) variants based on frequency.</p>
   <dd>Replace all but alphanumeric characters, _, . and - in the
   sequence names by <b>char</b></dd>
 </dl>
-<h2 id="h4571">Category</h2>
+<h2 id="h4769">Category</h2>
 <p>Validation</p>
 </div>
 

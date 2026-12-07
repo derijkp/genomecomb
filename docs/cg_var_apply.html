@@ -1,0 +1,98 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN"
+"http://www.w3.org/TR/1999/REC-html401-19991224/loose.dtd">
+
+<html>
+<head>
+<title>cg_var_apply</title>
+
+<meta http-equiv="content-type" content="text/html; charset=UTF-8">
+<meta name="MSSmartTagsPreventParsing" content="TRUE">
+<meta name="keywords" content="GenomeComb, genome sequencing, genome comparison, filtering, annotation">
+<meta http-equiv="expires" content="-1">
+<meta http-equiv= "pragma" CONTENT="no-cache">
+
+<link rel="stylesheet" href="css/default.css" type="text/css"/> 
+
+<script type="text/javascript">
+
+  var _gaq = _gaq || [];
+  _gaq.push(['_setAccount', 'UA-24207049-1']);
+  _gaq.push(['_trackPageview']);
+
+  (function() {
+    var ga = document.createElement('script'); ga.type = 'text/javascript'; ga.async = true;
+    ga.src = ('https:' == document.location.protocol ? 'https://ssl' : 'http://www') + '.google-analytics.com/ga.js';
+    var s = document.getElementsByTagName('script')[0]; s.parentNode.insertBefore(ga, s);
+  })();
+
+</script>
+</head>
+
+<body bgcolor="#ffffff" text="#000000">
+
+
+<iframe class="ahem"><font color="#808080"><big>[You are using an out of date browser. This site will look better if you <a href="http://www.webstandards.org/upgrade/" target="ala" title="The Web Standards Project's BROWSER UPGRADE initiative.">upgrade</a> to a current browser that supports web standards. The upgrade link will take you to the new versions of Netscape, Explorer, and Opera. Thanks.]</big></font></iframe>
+<a name="top"> </a>
+<div id="top">
+<p class="top"><br>GenomeComb</p>
+</div>
+
+<div id="left">
+<h2 class = "menu_2"><a href="index.html">Home</a></h2>
+<h2 class = "menu_2"><a href="contact.html">Contact</a></h2>
+<h2 class = "menu_2"><a href="install.html">Installation</a></h2>
+<h2 class = "menu_2"><a href="intro.html">Documentation</h2>
+<p class = "menu_mt"><a href="intro.html">Introduction</a></p>
+<p class = "menu_mt"><a href="reference.html">Reference</a></p>
+<p class = "menu_mt"><a href="howto.html">Howtos</a></p>
+</div>
+
+<div id="middle">
+
+<h1 id="h1">var_apply (wip)</h1>
+<h2 id="h23">Format</h2>
+<p>cg csv2tsv sequencefile varfile resultfile</p>
+<h2 id="h80">Summary</h2>
+<p>Applies the variants in varfile (<a href="tsv.html">tsv</a>
+format) to the sequencefile in FASTA format.</p>
+<h2 id="h181">Description</h2>
+<p>Creates a resultfile containing the sequence in sequencefile with
+the variants in varfile applied. This (wip) command has several
+limitations:</p>
+
+<ul>
+  <li>does not support multiple sequences/chromosomes in one file</li>
+  <li>only supports variants of type snp, del, ins, sub</li>
+  <li>limited testing</li>
+</ul>
+<h2 id="h476">Arguments</h2>
+
+<dl>
+  <dt><b>sequencefile</b></dt>
+  <dd>FASTA file with the original sequence</dd>
+  <dt><b>varfile</b></dt>
+  <dd>variant file in <a href="tsv.html">tsv</a> format to be
+  applied</dd>
+  <dt><b>resultfile</b></dt>
+  <dd>write result to resultfile (in FASTA format)</dd>
+</dl>
+<h2 id="h674">Options</h2>
+
+<dl>
+  <dt>-checkchromosome 0/1</dt>
+  <dd>default 1, set to 0 to not check if the chromosome in varfile
+  matches the name in the FASTA file</dd>
+  <dt>-skipunknowntype 0/1</dt>
+  <dd>by default (0) an error will be given on unsupported variant
+  types, set to 1 to skip these (givin only a warning on stderr)</dd>
+</dl>
+<h2 id="h958">Category</h2>
+<p>Format Conversion</p>
+</div>
+
+<div id="right">
+</div>
+
+</body>
+</html>
+
