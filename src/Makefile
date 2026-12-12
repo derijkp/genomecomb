@@ -187,6 +187,10 @@ clean:
 	echo "test test_naturalcompare"
 	$(GCC) test_naturalcompare.c tools.c $(CFLAGS) -o ../bin$(ARCH)/test_naturalcompare$(EXEEXT)
 
+../bin$(ARCH)/testfile_naturalcompare$(EXEEXT): testfile_naturalcompare.c tools.c
+	echo "test testfile_naturalcompare"
+	$(GCC) testfile_naturalcompare.c tools.c $(CFLAGS) -o ../bin$(ARCH)/testfile_naturalcompare$(EXEEXT)
+
 ../bin$(ARCH)/noise$(EXEEXT): noise.c $(TOOLS)
 	$(GCC) noise.c tools.c $(CFLAGS) -o ../bin$(ARCH)/noise$(EXEEXT)
 

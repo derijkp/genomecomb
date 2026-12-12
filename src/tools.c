@@ -172,265 +172,61 @@ DString *DStringNewFromInt(int i) {
 
 /* 
     "natural" sort order: deals with mixed alphabetic and numbers
+    =============================================================
+
+    Both strings are split (each independently, using the same rules) into a series of
+    tokens, which are compared one by one; the first token that differs decides.
+    Because the tokenization of a string does not depend on the other string, and
+    the tokens have a fixed (total) order, the resulting sort order is consistent
+    (transitive): if a < b and b < c, then a < c.
+
+    Tokens are
+    - end of string (sorts before everything)
+    - single characters (text): compared case insensitive in the order given by
+      char_reorder (e.g. letters sort as A a B b ..., * sorts last)
+    - numbers:
+      * "full" numbers can only start at the start of the string or after a blank
+        (space, tab, newline): optional sign (+ or -, directly followed by a digit),
+        digits, optional decimals (. followed by digits), optional scientific notation
+        (e or E, optional sign, digits). A number also takes one following ., -
+        or + as a trailing character (e.g. "1.", the second . in "1.1.1", "10-2")
+      * embedded numbers (anywhere else, e.g. the 10 in a10 or v1.10) are
+        sequences of digits, optionally preceded by - or + (. and e are text there);
+        the sign only groups them: a-1 < a-2 < a-10 < a1 < a10 < a+1 < a+10
+
+    Comparing two numbers:
+    - by value: exact, except that if one of them is in scientific notation, both
+      are compared as doubles (as before: very large exponents are inf, very small
+      ones 0; e.g. hexadecimal ids such as 340e8462 or 0994940e-8245)
+    - if the values are equal, by how the number is written (representation):
+      integer < decimal < scientific notation (for negative numbers inverted);
+      within the same class by the representation without sign and leading
+      zeros, compared character by character (e.g. 1.0 < 1.00, 10e-1 < 1e0 < 1e00 < 1e+0)
+    - then by leading zeros: more zeros first (e.g. 001 < 01 < 1), except for
+      numbers with a + sign
+    - a trailing . is part of the representation (1 < 1. < 1.0, -1.0 < -1. < -1)
+      and so is compared before leading zeros (1 < 001.txt); a trailing - or +
+      only after leading zeros (01-2 < 1 < 1-2 < 1+2; inverted for negative numbers)
+    - the + sign (and leading zeros of numbers with a + sign) only count if the
+      rest of the string is equal: 1 < +001 < +01 < +1 < 1a < +1a
+    - value 0: - < no sign < +; unsigned zeros (e.g. 0, 00, 0.0, 0e5): more leading
+      zeros first, then the first different character (within the numbers)
+      decides; this keeps (e.g. hexadecimal) ids such as 00e5d5d6 < 00f12345 <
+      0a12bc34 < 0e54d83c < 0e6a0000 in (mostly) lexical order
+
+    Comparing a number with a character:
+    end of string, blanks (and control characters) sort before numbers,
+    numbers sort before all other characters (e.g. a1 < a! < a-a < aa)
+
+    Case is only taken into account if there is no other difference between the
+    strings: uppercase sorts before lowercase; if there are several case
+    differences, the last one decides.
+
+    (Characters with code >= 127 sort after all others, by code.)
  */
 
-#define NM_NOTINNUM -1
-#define NM_NOTNUM 0
-#define NM_DIGIT 1
-#define NM_MINUS 2
-#define NM_DECIMAL 3
-#define NM_PLUS 4
-#define NM_E 5
-
-/* contexts of a location in the comparison */
-#define LOC_UNKOWN -1
-#define LOC_NONUM 0
-#define LOC_SIMPLE 1
-#define LOC_BEFORE 2 /* start of number */
-#define LOC_SIGN 3 /* right at the sign */
-#define LOC_SIGNNUM 4 /* number, x numbers in */
-#define LOC_DECIMAL 5 /* at decimal (.) */
-#define LOC_DECIMALNUM 6 /* in decimal of number */
-#define LOC_E 7 /* scientific notation at position of e */
-#define LOC_ESIGN 8 /* scientific notation at position sign */
-#define LOC_ENUM 9 /* scientific notation at position number */
- 
 #define UCHAR(c) ((unsigned char) (c))
-/*#define NATDIGIT(c) (isdigit(UCHAR(*(c))))*/
-#define NATDIGIT(c) (*(c) > 47 && *(c)<58)
-#define ISNUMBER(c) ((*(c) == '-')?NM_MINUS \
-	:(*(c) == '.')?NM_DECIMAL \
-	:(*(c) == '+')?NM_PLUS \
-	:(*(c) == '.')?NM_DECIMAL \
-	:(*(c) == 'e' || *(c) == 'E')?NM_E \
-	:(*(c) > 47 && *(c)<58)?NM_DIGIT \
-	:0)
 #define BLANK(char) (*(char) == ' ' || *(char) == '\t' || *(char) == '\n')
-
-/* check for number starting with 0 */
-/* a number has to start with a digit, but not 0 followed by a digit, or +,- followed by a digit */
-int sort_checkstartingzero(char *start,char *left,int alen,int context) {
-	if ((context == LOC_BEFORE) && (alen < 2 || BLANK(start+1))) {
-		/* this is just a zero, not num starting with zero */
-		return 0;
-	}
-	if (context > LOC_SIGNNUM) {
-		/* scientific notation, or decimal places do not need different treatment starting with zero */
-		return 0;
-	}
-	if (*start == '+' || *start == '-') {
-		start++;
-	}
-	/* if there are non-zero chars before diff -> treat normally (only ignore diff in preceeding zeros) */
-	while (start < left) {
-		if (*start != '0') {return 0;}
-		start++;
-	}
-	return 1;
-}
-
-int sort_skipszeros(char *start,char *left,int alen) {
-	int zeros=0,extra=0,flen = alen + (left-start);
-	if (flen > 1 && (*start == '-' || *start == '+')) {start++; flen--; extra++;}
-	if (*start != '0') {return 0;}
-	while (flen && *start == '0') {
-		start++; flen--; zeros++;
-	}
-	if (!NATDIGIT(start)) {start--; flen++; zeros--;}
-	if (!zeros) {
-		return 0;
-	} else {
-		return zeros+extra;
-	}
-}
-
-/* 
-	returns the start of the complete number, or NULL if there is something (double e, etc.) preventing a complex number
-*/
-char *naturalcompare_numbercontext_before(char const *a, char *left, int *invert, int *context) {
-	char *cur, *start;
-	int digits;
-	if (left == a) {return left;}
-	cur = left - 1;
-	digits = 0;
-	while (cur >= a && NATDIGIT(cur)) {cur--; digits++;}
-	/* if cur < a, number starts at the beginning with a digit -> no further context */
-	*context = LOC_UNKOWN;
-	if (cur < a) {
-		if (digits) {
-			*context = LOC_SIGNNUM;
-		} else {
-			*context = LOC_BEFORE;
-		}
-		return(cur+1);
-	}
-	start = cur+1;
-	if (*cur == '-' || *cur == '+') {
-		if (*cur == '-') {*invert = 1;}
-		if (cur == a || BLANK(cur-1)) {
-			if (digits) {
-				*context = LOC_SIGNNUM;
-			} else {
-				*context = LOC_SIGN;
-			}
-			return cur;
-		} else if (*(cur-1) == 'e' || *(cur-1) == 'E') {
-			cur--;
-			if (cur == a || BLANK(cur)) {
-				*context = LOC_SIMPLE;
-				return start;
-			} else if (digits) {
-				*context = LOC_ENUM;
-			} else {
-				*context = LOC_ESIGN;
-			}
-			cur--; digits = 0;
-			while (cur >= a && NATDIGIT(cur)) {cur--; digits++;}
-			if (!digits) {*context = LOC_SIMPLE; return start;}
-			if (cur < a) {return (char *)a;}
-		} else {
-			*context = LOC_SIMPLE;
-			return start;
-		}
-	} else if (*cur == 'e' || *cur == 'E') {
-		if (cur == a || BLANK(cur)) {
-			*context = LOC_SIMPLE;
-			return start;
-		} else if (digits) {
-			*context = LOC_ENUM;
-		} else {
-			*context = LOC_E;
-		}
-		cur--; digits = 0;
-		while (cur >= a && NATDIGIT(cur)) {cur--; digits++;}
-		if (!digits) {*context = LOC_SIMPLE; return start;}
-		if (cur < a) {return (char *)a;}
-	}
-	if (*cur == '.') {
-		if (*context == LOC_UNKOWN) {
-			if (digits) {
-				*context = LOC_DECIMALNUM;
-			} else {
-				*context = LOC_DECIMAL;
-			}
-			if (cur == a) {return cur;}
-		} else if (!digits) {
-			*context = LOC_SIMPLE;
-			return start;
-		}
-		cur--; digits = 0;
-		while (cur >= a && NATDIGIT(cur)) {cur--; digits++;}
-		if (!digits) {*context = LOC_SIMPLE; return start;}
-		if (cur < a) {return cur+1;}
-	}
-	if (*cur == '-' || *cur == '+') {
-		if (*cur == '-') {*invert = 1;}
-		if (*context == LOC_UNKOWN) {
-			if (digits) {
-				*context = LOC_SIGNNUM;
-			} else {
-				*context = LOC_SIGN;
-			}
-			if (cur == a) {return cur;}
-		} else if (!digits) {
-			*context = LOC_SIMPLE;
-			return start;
-		}
-		cur--;
-	}
-	if (*context == LOC_UNKOWN) {*context = LOC_SIGNNUM;}
-	if (cur < a) {return cur+1;}
-	if (BLANK(cur)) {return cur+1;}
-	*context = LOC_SIMPLE;
-	return start;
-}
-
-char *naturalcompare_numbercontext_after(char *cur, int curlen, char *start, int nmleft, int *context) {
-	if (*context == LOC_BEFORE) {
-		if (!curlen || BLANK(cur)) {
-			*context = LOC_NONUM; return cur-1;
-		}
-		if (*cur == '-' || *cur == '+') {
-			*context = LOC_SIGN;
-			cur++; curlen--;
-			if (!curlen || BLANK(cur) || !NATDIGIT(cur)) {
-				*context = LOC_NONUM; return cur-1;
-			}
-		} else if (!NATDIGIT(cur)) {
-			*context = LOC_NONUM; return cur-1;
-		}
-		*context = LOC_SIGNNUM;
-	}
-	if (*context == LOC_SIGN) {
-		if (cur == start && (!curlen || BLANK(cur) || !NATDIGIT(cur))) {
-			*context = LOC_NONUM; return cur-1;
-		}
-		*context = LOC_SIGNNUM;
-	}
-	if (*context == LOC_SIGNNUM) {
-		while (curlen && NATDIGIT(cur)) {cur++; curlen--;}
-		if (!curlen || BLANK(cur)) {return cur;}
-		if (*cur == '.') {
-			cur++; curlen--;
-			if (!curlen || BLANK(cur) || !NATDIGIT(cur)) {
-				return cur;
-			}
-			*context = LOC_DECIMALNUM;
-		} else if (*cur == 'e' || *cur == 'E') {
-			cur++; curlen--;
-			*context = LOC_E;
-		}
-	}
-	if (*context == LOC_DECIMAL) {
-		if (!curlen || BLANK(cur) || !NATDIGIT(cur)) {
-			*context = LOC_SIGNNUM; return cur;
-		}
-		*context = LOC_DECIMALNUM;
-	}
-	if (*context == LOC_DECIMALNUM) {
-		while (curlen && NATDIGIT(cur)) {cur++; curlen--;}
-		if (!curlen || BLANK(cur)) {return cur;}
-		if (*cur == 'e' || *cur == 'E') {
-			cur++; curlen--;
-			*context = LOC_E;
-		} else {
-			return cur;
-		}
-	}
-	if (*context == LOC_E) {
-		if (*cur == '-' || *cur == '+') {
-			cur++; curlen--;
-			*context = LOC_ESIGN;
-		}
-		if (curlen <= 0 || !NATDIGIT(cur)) {
-			*context = LOC_DECIMALNUM;
-			if (*context == LOC_ESIGN) {return cur-2;} else {return cur-1;}
-		}
-		*context = LOC_ENUM;
-	}
-	if (*context == LOC_ESIGN) {
-		if (!curlen || BLANK(cur) || !NATDIGIT(cur)) {
-			*context = LOC_DECIMALNUM; return cur-2;
-		}
-		*context = LOC_ENUM;
-	}
-	while (curlen && NATDIGIT(cur)) {cur++; curlen--;}
-	if (!curlen || BLANK(cur)) {return cur;}
-	return cur;
-}
-
-int naturalcompare_atof(char *a,char *b) {
-	double da = atof(a);
-	double db = atof(b);
-	 NODPRINT("atof %s vs %s: %f, %f",a,b,da,db);
-	if (da < db) {
-		return -1;
-	} else if (da > db) {
-		return 1;
-	} else {
-		return 0;
-	}
-}
 
 /*
 	set list [list { } ! \" \# $ % & \' ( ) * + , - . / 0 1 2 3 4 5 6 7 8 9 : \; < = > ? @ A B C D E F G H I J K L M N O P Q R S T U V W X Y Z \[ \\ \] ^ _ ` a b c d e f g h i j k l m n o p q r s t u v w x y z \{ | \} ~]
@@ -454,49 +250,390 @@ int naturalcompare_diff(int left,int right) {
 	if (left == right) {
 		return 0;
 	} else {
-		if (left < 127) {left = char_reorder[left];}
-		if (right < 127) {right = char_reorder[right];}
+		if (left >= 0 && left < 127) {left = char_reorder[left];}
+		if (right >= 0 && right < 127) {right = char_reorder[right];}
 		return left - right;
 	}
 }
 
-/*
- * The code below compares the numbers in the two
- * strings without ever converting them to numbers.  It
- * does this by first comparing the number of digits after the diff
- * if they are the same, diff determines result.
- */
-int naturalcompare_simplenum(char *left,int alen,char *right, int blen,int diff, int secondaryDiff, int invert) {
-	 NODPRINT("  compare_simplenum: %s vs %s    diff=%d invert=%d secondaryDiff=%d", left, right, diff,invert,secondaryDiff);
-	while (alen && blen) {
-		if (!NATDIGIT(left)) {
-			if (!NATDIGIT(right)) {
-				if (!invert) {return (diff<0)?-1:1;} else {return (diff<0)?1:-1;}
-			} else {
-				if (!invert) {return -1;} else {return 1;}
+/* sort rank of a character (case insensitive); 0 (end of string) gives -1 */
+static inline int nat_rank(int c) {
+	if (c == 0) return -1;
+	if (c >= 'a' && c <= 'z') {c -= 32;}
+	if (c < 127) {return char_reorder[c];}
+	return c;
+}
+
+#define NAT_END 0
+#define NAT_CHAR 1
+#define NAT_NUM 2
+
+typedef struct NatToken {
+	int type;
+	int start,end;   /* extent of the token in the string */
+	int c;           /* character (NAT_CHAR) */
+	/* numbers */
+	int full;        /* full number (sign, decimals, scientific notation) or embedded (only digits) */
+	int neg,plus;    /* sign */
+	int zeros;       /* number of leading zeros (excluding a single 0 before . or e or at the end) */
+	int ipos,ilen;   /* integer digits without leading zeros (ilen 0 if integer part is 0) */
+	int fpos,flen;   /* decimal digits (flen 0 if none) */
+	int trail;       /* trailing character (., - or +) directly after a full number, 0 if none */
+	int exp;         /* has exponent (scientific notation) */
+	int epos,elen;   /* exponent digits */
+	int esignpos;    /* position of exponent sign, -1 if none */
+	int eneg;        /* exponent is negative */
+	int iszero;      /* value is 0 */
+} NatToken;
+
+/* character at pos, 0 if beyond the end */
+static inline int nat_char(const char *s, int len, int pos) {
+	if (pos >= len) return 0;
+	return UCHAR(s[pos]);
+}
+
+static inline int nat_isdigit(int c) {return (c >= '0' && c <= '9');}
+
+/* get the token starting at pos in string s (length len) */
+static void nat_gettoken(const char *s, int len, int pos, NatToken *t) {
+	int c = nat_char(s,len,pos), p, i;
+	t->start = pos;
+	if (c == 0) {
+		t->type = NAT_END; t->end = pos; return;
+	}
+	t->full = (pos == 0 || BLANK(s+pos-1));
+	p = pos;
+	t->neg = 0; t->plus = 0;
+	if ((c == '-' || c == '+') && nat_isdigit(nat_char(s,len,pos+1))) {
+		if (c == '-') {t->neg = 1;} else {t->plus = 1;}
+		p++;
+	} else if (!nat_isdigit(c)) {
+		t->type = NAT_CHAR; t->c = c; t->end = pos+1; return;
+	}
+	t->type = NAT_NUM;
+	/* integer digits */
+	t->zeros = 0;
+	while (nat_char(s,len,p) == '0') {t->zeros++; p++;}
+	t->ipos = p;
+	while (nat_isdigit(nat_char(s,len,p))) {p++;}
+	t->ilen = p - t->ipos;
+	if (t->ilen == 0) {t->zeros--;} /* integer part 0: last zero is not a leading zero */
+	t->fpos = p; t->flen = 0; t->trail = 0;
+	t->exp = 0; t->epos = p; t->elen = 0; t->esignpos = -1; t->eneg = 0;
+	if (t->full) {
+		if (nat_char(s,len,p) == '.' && nat_isdigit(nat_char(s,len,p+1))) {
+			p++;
+			t->fpos = p;
+			while (nat_isdigit(nat_char(s,len,p))) {p++;}
+			t->flen = p - t->fpos;
+		}
+		c = nat_char(s,len,p);
+		if (c == 'e' || c == 'E') {
+			int ep = p+1;
+			c = nat_char(s,len,ep);
+			if (c == '-' || c == '+') {ep++;}
+			if (nat_isdigit(nat_char(s,len,ep))) {
+				t->exp = 1;
+				if (c == '-' || c == '+') {
+					t->esignpos = p+1;
+					if (c == '-') t->eneg = 1;
+				}
+				t->epos = ep;
+				while (nat_isdigit(nat_char(s,len,ep))) {ep++;}
+				t->elen = ep - t->epos;
+				p = ep;
 			}
-		} else if (!NATDIGIT(right)) {
-			if (!invert) {return 1;} else {return -1;}
 		}
-		if (diff == 0) {
-			diff = naturalcompare_diff(*left,*right);
+		c = nat_char(s,len,p);
+		if (c == '.' || c == '-' || c == '+') {
+			/* trailing ., - or + (e.g. 1.1.1, -10-2, 1.): the number "is longer" */
+			t->trail = c; p++;
 		}
-		left++; right++; alen--; blen--;
 	}
-	if (!alen || !NATDIGIT(left)) {
-		if (!blen || !NATDIGIT(right)) {
-			if (diff == 0) {diff = secondaryDiff;}
-			if (!invert) {return (diff<0)?-1:1;} else {return (diff<0)?1:-1;}
-		} else {
-			if (!invert) {return -1;} else {return 1;}
+	t->end = p;
+	t->iszero = 1;
+	if (t->ilen) {
+		t->iszero = 0;
+	} else {
+		for (i = 0 ; i < t->flen ; i++) {
+			if (s[t->fpos+i] != '0') {t->iszero = 0; break;}
 		}
-	} else if (!blen || !NATDIGIT(right)) {
-		/* a at end of digits already tested in previous */
-		if (!invert) {return 1;} else {return -1;}
 	}
-	if (diff == 0) {diff = secondaryDiff;}
-	if (!invert) {return (diff<0)?-1:1;} else {return (diff<0)?1:-1;}
-	
+}
+
+/* exponent of a number token as a (clamped) value */
+static long long nat_expvalue(const char *s, NatToken *t) {
+	long long e = 0;
+	int i = 0;
+	if (!t->exp) return 0;
+	while (i < t->elen && s[t->epos+i] == '0') {i++;}
+	if (t->elen - i > 15) {
+		e = 1000000000000000LL;
+	} else {
+		for (; i < t->elen ; i++) {e = e*10 + (s[t->epos+i]-'0');}
+	}
+	return t->eneg ? -e : e;
+}
+
+/* k-th significant digit of number (from the first nonzero digit), '0' if beyond the digits */
+static inline int nat_sigdigit(const char *s, NatToken *t, int skip, int k) {
+	if (t->ilen) {
+		if (k < t->ilen) return s[t->ipos+k];
+		k -= t->ilen;
+		if (k < t->flen) return s[t->fpos+k];
+		return '0';
+	} else {
+		k += skip;
+		if (k < t->flen) return s[t->fpos+k];
+		return '0';
+	}
+}
+
+/*
+	value of a number token as a double (via a normalized representation with
+	at most 40 significant digits, so it does not need a copy of a long number)
+*/
+static double nat_double(const char *s, NatToken *t, long long mag, int skip, int ndigits) {
+	char buffer[80];
+	int k, n = 0;
+	if (ndigits <= 0) return 0.0;
+	if (t->neg) buffer[n++] = '-';
+	buffer[n++] = '0'; buffer[n++] = '.';
+	for (k = 0 ; k < ndigits && k < 40 ; k++) {
+		buffer[n++] = nat_sigdigit(s,t,skip,k);
+	}
+	if (mag > 100000) mag = 100000;
+	if (mag < -100000) mag = -100000;
+	sprintf(buffer+n,"e%lld",mag);
+	return strtod(buffer,NULL);
+}
+
+/* significant digits of a number: skip (leading zeros in decimals), number of digits, magnitude */
+static void nat_sigdigits(const char *s, NatToken *t, int *skip, int *ndigits, long long *mag) {
+	int sk = 0;
+	if (!t->ilen) {while (sk < t->flen && s[t->fpos+sk] == '0') sk++;}
+	*skip = sk;
+	*ndigits = t->ilen ? t->ilen + t->flen : t->flen - sk;
+	*mag = (t->ilen ? t->ilen : -sk) + nat_expvalue(s,t);
+}
+
+/* 
+	value is 0; numbers in scientific notation are taken as a double (as before):
+	they are 0 if the value underflows (e.g. hexadecimal ids such as 0994940e-8245)
+*/
+static int nat_iszero(const char *s, NatToken *t) {
+	int skip, ndigits;
+	long long mag;
+	if (t->iszero) return 1;
+	if (!t->exp) return 0;
+	nat_sigdigits(s,t,&skip,&ndigits,&mag);
+	return (nat_double(s,t,mag,skip,ndigits) == 0.0);
+}
+
+/* compare integer values of embedded numbers (ignoring sign) */
+static int nat_cmpabsint(const char *a, NatToken *x, const char *b, NatToken *y) {
+	int k;
+	if (x->ilen != y->ilen) return (x->ilen < y->ilen) ? -1 : 1;
+	for (k = 0 ; k < x->ilen ; k++) {
+		if (a[x->ipos+k] != b[y->ipos+k]) return (a[x->ipos+k] < b[y->ipos+k]) ? -1 : 1;
+	}
+	return 0;
+}
+
+/*
+	compare values of 2 (full) numbers
+	numbers without scientific notation are compared exactly; if one of them uses
+	scientific notation, they are compared as doubles (as before, which keeps e.g.
+	hexadecimal ids with large exponents such as 340e8462 in (mostly) lexical order)
+*/
+static int nat_cmpvalue(const char *a, NatToken *x, const char *b, NatToken *y) {
+	long long magx,magy;
+	int skipx, skipy, nx, ny, n, k, cx, cy, sx, sy, result;
+	nat_sigdigits(a,x,&skipx,&nx,&magx);
+	nat_sigdigits(b,y,&skipy,&ny,&magy);
+	if ((x->exp || y->exp)
+		&& !((x->iszero || (nx <= 15 && magx < 300 && magx > -300))
+			&& (y->iszero || (ny <= 15 && magy < 300 && magy > -300)))
+	) {
+		/* (if both have at most 15 significant digits and are within the double range,
+		   the exact comparison below gives the same result, and is faster) */
+		double dx = nat_double(a,x,magx,skipx,nx);
+		double dy = nat_double(b,y,magy,skipy,ny);
+		if (dx < dy) return -1;
+		if (dx > dy) return 1;
+		return 0;
+	}
+	sx = x->iszero ? 0 : (x->neg ? -1 : 1);
+	sy = y->iszero ? 0 : (y->neg ? -1 : 1);
+	if (sx != sy) return (sx < sy) ? -1 : 1;
+	if (sx == 0) return 0;
+	result = 0;
+	if (magx != magy) {
+		result = (magx < magy) ? -1 : 1;
+	} else {
+		n = (nx > ny) ? nx : ny;
+		for (k = 0 ; k < n ; k++) {
+			cx = nat_sigdigit(a,x,skipx,k);
+			cy = nat_sigdigit(b,y,skipy,k);
+			if (cx != cy) {result = (cx < cy) ? -1 : 1; break;}
+		}
+	}
+	return (sx < 0) ? -result : result;
+}
+
+/* 
+	k-th character of the representation of a number without sign and leading zeros
+	(e.g. 1.0e+5 for -001.0e+5), 0 if beyond the end
+*/
+static int nat_repchar(const char *s, NatToken *t, int k) {
+	int il = t->ilen ? t->ilen : 1;
+	if (k < il) return t->ilen ? s[t->ipos+k] : '0';
+	k -= il;
+	if (t->flen) {
+		if (k == 0) return '.';
+		k--;
+		if (k < t->flen) return s[t->fpos+k];
+		k -= t->flen;
+	}
+	if (t->exp) {
+		if (k == 0) return 'e';
+		k--;
+		if (t->esignpos != -1) {
+			if (k == 0) return s[t->esignpos];
+			k--;
+		}
+		if (k < t->elen) return s[t->epos+k];
+		k -= t->elen;
+	}
+	/* a trailing . is part of the representation (1 < 1.), a trailing - or + is not */
+	if (t->trail == '.' && k == 0) return '.';
+	return 0;
+}
+
+/* compare representation of numbers with the same value */
+static int nat_cmprep(const char *a, NatToken *x, const char *b, NatToken *y) {
+	int classx = x->exp ? 2 : (x->flen ? 1 : 0);
+	int classy = y->exp ? 2 : (y->flen ? 1 : 0);
+	int k, cx, cy;
+	if (classx != classy) return (classx < classy) ? -1 : 1;
+	k = 0;
+	while (1) {
+		cx = nat_repchar(a,x,k);
+		cy = nat_repchar(b,y,k);
+		if (cx != cy) {
+			cx = nat_rank(cx); cy = nat_rank(cy);
+			if (cx != cy) return (cx < cy) ? -1 : 1;
+		}
+		if (cx == 0) return 0;
+		k++;
+	}
+}
+
+/*
+	rank of the character at pos for the lexical comparison of unsigned 0 numbers:
+	within the number token t the normal character rank (*2); beyond it (the
+	remainder of the shorter number) according to the sort order of what starts
+	there: end < blanks < number < other characters, which keeps this consistent
+	with the token by token comparison of the remainders
+*/
+static int nat_lexrank(const char *s, int len, NatToken *t, int pos) {
+	int c = nat_char(s,len,pos);
+	if (pos < t->end) return 2*nat_rank(c);
+	if (c == 0) return -2;
+	if (nat_isdigit(c) || ((c == '-' || c == '+') && nat_isdigit(nat_char(s,len,pos+1)))) {
+		return 2*' '+1;
+	}
+	return 2*nat_rank(c);
+}
+
+/* compare trailing - or + (none sorts first; a trailing . is compared as part of the representation) */
+static int nat_cmptrail(NatToken *x, NatToken *y) {
+	int tx = (x->trail == '.') ? 0 : x->trail;
+	int ty = (y->trail == '.') ? 0 : y->trail;
+	if (tx == ty) return 0;
+	tx = tx ? nat_rank(tx) : -1;
+	ty = ty ? nat_rank(ty) : -1;
+	return (tx < ty) ? -1 : 1;
+}
+
+/*
+	compare 2 number tokens (both full or both embedded)
+	alen, blen: length of strings (for the lexical sort of unsigned 0 numbers)
+	*deferred is set (if still 0) for differences that only count if there is no
+	difference in the remainder of the strings (+ sign)
+*/
+static int nat_cmpnum(const char *a, int alen, NatToken *x, const char *b, int blen, NatToken *y, int *deferred) {
+	int result, sx, sy, zx, zy, n, k, cx, cy;
+	sx = x->neg ? -1 : (x->plus ? 1 : 0);
+	sy = y->neg ? -1 : (y->plus ? 1 : 0);
+	if (!x->full) {
+		/*
+			embedded number: the sign (- or + directly followed by digits) does not make
+			the number negative, only groups them: a-1 < a-2 < a-10 < a1 < a10 < a+1 < a+10
+			then by value, then more leading zeros first
+		*/
+		if (sx != sy) return (sx < sy) ? -1 : 1;
+		result = nat_cmpabsint(a,x,b,y);
+		if (result) return result;
+		if (x->zeros != y->zeros) return (x->zeros > y->zeros) ? -1 : 1;
+		return 0;
+	}
+	result = nat_cmpvalue(a,x,b,y);
+	if (result) return result;
+	if (nat_iszero(a,x) || nat_iszero(b,y)) {
+		/* value 0: - < no sign < + */
+		if (sx != sy) return (sx < sy) ? -1 : 1;
+		if (sx == 0) {
+			/*
+				unsigned 0: more leading zeros first, then lexical
+				(the first different character decides if it is within one of the numbers)
+				e.g. 00e5d5d6 < 00f12345 < 0 < 0a12bc34 < 0e54d83c < 0e6a0000
+			*/
+			if (x->zeros != y->zeros) return (x->zeros > y->zeros) ? -1 : 1;
+			n = x->end - x->start;
+			if (y->end - y->start > n) {n = y->end - y->start;}
+			for (k = 0 ; k < n ; k++) {
+				cx = nat_lexrank(a,alen,x,x->start+k);
+				cy = nat_lexrank(b,blen,y,y->start+k);
+				if (cx != cy) return (cx < cy) ? -1 : 1;
+			}
+			return 0;
+		}
+		/* signed zeros: as other numbers (inverted for -) */
+		result = nat_cmprep(a,x,b,y);
+		if (result) return x->neg ? -result : result;
+		if (x->zeros != y->zeros) return (x->zeros > y->zeros) ? -1 : 1;
+		result = nat_cmptrail(x,y);
+		return x->neg ? -result : result;
+	}
+	/* same (nonzero) value: compare representation (inverted for negative numbers) */
+	result = nat_cmprep(a,x,b,y);
+	if (result) return x->neg ? -result : result;
+	/* leading zeros: more zeros first (not for numbers with a + sign: 1 < +001 < +01 < +1) */
+	zx = x->plus ? 0 : x->zeros;
+	zy = y->plus ? 0 : y->zeros;
+	if (zx != zy) return (zx > zy) ? -1 : 1;
+	/* trailing - or + (number "is longer", inverted for negative numbers) */
+	result = nat_cmptrail(x,y);
+	if (result) return x->neg ? -result : result;
+	/* + sign only counts if the rest of the string is the same: 1 < +1 < 1a < +1a */
+	if (*deferred == 0) {
+		if (sx != sy) {
+			*deferred = (sx < sy) ? -1 : 1;
+		} else if (x->zeros != y->zeros) {
+			*deferred = (x->zeros > y->zeros) ? -1 : 1;
+		}
+	}
+	return 0;
+}
+
+/*
+	compare a number token with a character token c:
+	end of string, blanks (and control characters) sort before numbers,
+	numbers sort before all other characters
+*/
+static inline int nat_cmpnumchar(int c) {
+	return (c <= ' ') ? 1 : -1;
 }
 
 /* 
@@ -504,9 +641,8 @@ int naturalcompare_simplenum(char *left,int alen,char *right, int blen,int diff,
     returns 0 if equal, -1 if a < b and 1 if a > b
  */
 int naturalcompare(char const *a, char const *b,int alen,int blen) {
-	int diff, nmleft,nmright,result,simplenum,context,contextleft,contextright;
-	int secondaryDiff = 0,invert=0, leftzeros=0,rightzeros=0,startingzero=0;
-	char *left=NULL,*right=NULL,*start=NULL,*rstart=NULL;
+	NatToken ta,tb;
+	int pos, start, sa, sb, ca = 0, cb = 0, secondary = 0, deferred = 0, result;
 	if (a == NULL) {
 		if (b == NULL) {
 			return 0;
@@ -516,298 +652,61 @@ int naturalcompare(char const *a, char const *b,int alen,int blen) {
 	} else if (b == NULL) {
 		return -1;
 	}
-	left = (char *)a;
-	right = (char *)b;
-	 NODPRINT("---------- naturalcompare {%s} vs {%s} ----------",a,b);
 	/* find the first difference (not case) */
+	pos = 0;
 	while (1) {
-		diff = naturalcompare_diff(*left,*right);
-		 NODPRINT("diff %c vs %c: %d", *left, *right, diff);
-		if (!alen || *left == '\0') {
-			if (!blen || *right == '\0') {return secondaryDiff;} else {break;}
+		ca = nat_char(a,alen,pos);
+		cb = nat_char(b,blen,pos);
+		if (ca != cb) {
+			if (ca == 0 || cb == 0 || nat_rank(ca) != nat_rank(cb)) break;
+			/* only case differs: is only used if no other difference (last one counts) */
+			secondary = (ca >= 'A' && ca <= 'Z') ? -1 : 1;
+		} else if (ca == 0) {
+			/* both at end */
+			return secondary;
 		}
-		if (!blen || *right == '\0') {break;}
-		if (diff != 0) {
-			/* only sort on case if no other diff -> keep secondaryDiff for case diff */
-			/* remember: in naturalcompare_diff (reordered) upper and lower case are 1 apart */
-			if (diff == -1 && islower(UCHAR(*right))) {
-				secondaryDiff = -1;
-			} else if (diff == 1 && islower(UCHAR(*left))) {
-				secondaryDiff = 1;
-			} else {
-				break;
-			}
-		}
-		left++; alen--;
-		right++; blen--;
+		pos++;
 	}
-	if (diff == 0) {return secondaryDiff;}
-	nmleft = ISNUMBER(left);
-	nmright = ISNUMBER(right);
-	if (!nmleft && !nmright) {
-		/* for sure no number involved, lexical sort */
-		return (diff<0)?-1:1;
+	/* move back to a position where a token starts (characters that can be part of a number) */
+	start = pos;
+	while (start > 0) {
+		int c = UCHAR(a[start-1]);
+		if (!(nat_isdigit(c) || c == '.' || c == '-' || c == '+' || c == 'e' || c == 'E')) break;
+		start--;
 	}
-	/* 
-		(potential) number comparison
-		-----------------------------
-	 */
-	 NODPRINT("compare number: %s vs %s    digit %d vs %d    diff %d", left, right, nmleft, nmright, diff);
-	/* move back to start of number to get context */
-	
-	start = left;
-	simplenum = 0; /* becomes 1 if embedded: it has to be interpreted as a simple integer */
-	if (start == a || BLANK(start-1)) {
-		/* diff at start of string, no need to parse to find start of number; start == left; */
-		context = LOC_BEFORE;
-	} else {
-		/* check for context before diff */
-		start = naturalcompare_numbercontext_before(a,start,&invert,&context);
-	 	NODPRINT("checked before: %s context=%d invert=%d",start,context,invert);
-		if (context <= LOC_SIMPLE) {simplenum = 1;}
-	}
-	if (start == left) {
-		/* shortcuts we can take if diff is at start of (potential) number */
-		/* empty or blank allways sorts first */
-		if (!alen || BLANK(left)) {return -1;}
-		if (!blen || BLANK(right)) {return 1;}
-		/* use normal diff (lexical sort) if one of the 2 is not a number (short test) */
-		if (nmleft == NM_DECIMAL || nmleft == NM_E
-			|| ((nmleft == NM_PLUS || nmleft == NM_MINUS) && (alen < 2 || !NATDIGIT(left+1)))
-		) {
-			nmleft = NM_NOTNUM;
-		}
-		if (nmright == NM_DECIMAL || nmright == NM_E 
-			|| ((nmright == NM_PLUS || nmright == NM_MINUS) && (blen < 2 || !NATDIGIT(right+1)))
-		) {
-			nmright = NM_NOTNUM;
-		}
-		if (!nmleft) {
-			if (!nmright) {
-				NODPRINT("shortcut no nums: %s vs %s    digit %d vs %d    diff %d", left, right, nmleft, nmright, diff);
-				return (diff<0)?-1:1;
-			} else {
-				NODPRINT("shortcut !nmleft: %s vs %s    digit %d vs %d    diff %d", left, right, nmleft, nmright, diff);
-				return 1;
-			}
-		} else if (!nmright) {
-			NODPRINT("shortcut !nmright: %s vs %s    digit %d vs %d    diff %d", left, right, nmleft, nmright, diff);
+	/* compare token by token (tokens before the difference are the same) */
+	sa = sb = start;
+	while (1) {
+		nat_gettoken(a,alen,sa,&ta);
+		nat_gettoken(b,blen,sb,&tb);
+		if (ta.type == NAT_END) {
+			if (tb.type == NAT_END) return deferred ? deferred : secondary;
 			return -1;
-		} else {
-			/* - at start of num always sorts first, regardless size of num */
-			if (*left == '-') {return -1;}
-			if (*right == '-') {return 1;}
-		}
-	}
-	rstart = (char *)b+(start-a);
-	/* check for starting with 0s */
-	leftzeros = sort_skipszeros(start,left,alen);
-	rightzeros = sort_skipszeros(rstart,right,blen);
-	if ((leftzeros || rightzeros) && (leftzeros != rightzeros)) {
-		char *endleft,*endright;
-		int leftplus = (*start == '+'),rightplus = (*rstart == '+');
-		if (!leftplus && rightplus) {
-			startingzero = -1;
-		} else if (leftplus && !rightplus) {
-			startingzero = 1;
-		} else if (leftzeros > rightzeros) {
-			startingzero = -1;
-		} else {
-			startingzero = 1;
-		}
-		if (leftzeros == 0) {
-			if (*start == '+' || *start == '-') {leftzeros = 1;}
-		}
-		alen += (left - start);
-		left = start + leftzeros;
-		if (rightzeros == 0) {
-			if (*rstart == '+' || *rstart == '-') {rightzeros = 1;}
-		}
-		blen += (right - rstart);
-		right = rstart + rightzeros;
-	 	NODPRINT("zero check: start: %s rstart: %s leftzeros: %d rightzeros: %d left: %s right: %s",start,rstart,leftzeros,rightzeros,left,right);
-		contextleft = context;
-		contextright = context;
-		endleft = naturalcompare_numbercontext_after(left, alen, start, nmleft, &contextleft);
-		endright = naturalcompare_numbercontext_after(right, blen, rstart, nmright, &contextright);
-		while (1) {
-			nmleft = ISNUMBER(left);
-			nmright = ISNUMBER(right);
-			if (left == endleft && right == endright) {
-				/* diff after number, so is the same (0) */
-				return startingzero;
-			}
-			if (left == endleft || right == endright) {
-				break;
-			}
-			diff = naturalcompare_diff(*left,*right);
-			if (diff != 0) break;
-			left++; alen--;
-			right++; blen--;
-		}
-		start = left;
-		start = naturalcompare_numbercontext_before(a,start,&invert,&context);
-	 	NODPRINT("checked before: %s context=%d invert=%d",start,context,invert);
-		if (context <= LOC_SIMPLE) {simplenum = 1;}
-	 	NODPRINT("zero fix: left: %s (%d) right: %s (%d)",left,alen,right,blen);
-	}
-	if (simplenum) {
-		NODPRINT("simplenum - context %d diff=%d nmleft=%d nmright=%d", context,diff,nmleft,nmright);
-		/* simplenum indicates we have embedded numbers */
-		/* so we will just compare size of integer */
-		/* we will not take into account invert, decimal */
-		invert = 0;
-		if ((left == a || !NATDIGIT(left-1)) && (nmleft != NM_DIGIT || nmright != NM_DIGIT)) {
-			return (diff<0)?-1:1;
-		} else {
-			result = naturalcompare_simplenum(left,alen,right,blen,diff,secondaryDiff,invert);
-			if (result == 0) {return startingzero;}
-			return result;
-		}
-	} else {
-		/* check for special number after diff */
-		contextleft = context;
-		contextright = context;
-		if (context == LOC_ENUM || context == LOC_ESIGN || context == LOC_SIGN || context == LOC_DECIMAL) {
-			/* we can stop at these combination -> no furter number */
-			if (nmleft != NM_DIGIT) {nmleft = 0;}
-			if (nmright != NM_DIGIT) {nmright = 0;}
-		}
-		naturalcompare_numbercontext_after(left, alen, start, nmleft, &contextleft);
- 		NODPRINT("checked left after: %s left=%s contextleft=%d",start,left,contextleft);
-		naturalcompare_numbercontext_after(right, blen, rstart, nmright, &contextright);
-	 	NODPRINT("checked right after: %s right=%s contextright=%d",rstart,right,contextright);
-		/* sort numbers before the rest */
-		if (contextleft == LOC_NONUM || contextright == LOC_NONUM) {
-			if (diff == 0 && startingzero != 0) {return startingzero;}
-			return (diff<0)?-1:1;
-		}
-		if (contextleft > LOC_SIGN && contextright < LOC_SIGNNUM) {
-			return -1;
-		} else if (contextright > LOC_SIGN && contextleft < LOC_SIGNNUM) {
+		} else if (tb.type == NAT_END) {
 			return 1;
 		}
-		if ((nmleft || nmright) && (contextleft == LOC_ENUM || contextright == LOC_ENUM)) {
-			/* diff is on the e of scientific notation -> compare via conversion to numbers using atof */
-			result = naturalcompare_atof(start,rstart);
-		 	NODPRINT("diff is on the e of scientific notation: start: %s rstart: %s result: %d ",start,rstart,result);
-			if (result == 0) {
-				int leftsc = (contextleft == LOC_ENUM);
-				int rightsc = (contextright == LOC_ENUM);
-				if (*start == '0' && *rstart == '0') {
-					/* failed because e notation with both 0 before (e notation is useless like this -> lexical check */
-					/* don't have the size to check for end, but there must be a diff anyway before end */
-					while (1) {
-						diff = naturalcompare_diff(*start,*rstart);
-						if (diff != 0) break;
-						start++ ; rstart++;
-					}
-				} else if (leftsc && !rightsc) {
-					diff = 1;
-				} else if (!leftsc && rightsc) {
-					diff = -1;
-				} else if (*start == '+' && *rstart != '+') {
-					diff = 1;
-				} else if (*start != '+' && *rstart == '+') {
-					diff = -1;
+		if (ta.type == NAT_CHAR) {
+			if (tb.type == NAT_CHAR) {
+				if (ta.c != tb.c) {
+					result = nat_rank(ta.c) - nat_rank(tb.c);
+					if (result) return (result < 0) ? -1 : 1;
 				}
-				if (!invert) {return (diff<0)?-1:1;} else {return (diff<0)?1:-1;}
 			} else {
-				return result;
+				return -nat_cmpnumchar(ta.c);
 			}
-		}
-		/* another few corner cases where the diff is not actually in the number anymore */
-		if ((nmleft == NM_E || context == LOC_E || context == LOC_ESIGN) && contextleft != LOC_ENUM) {nmleft = 0;}
-		if ((nmright == NM_E || context == LOC_E || context == LOC_ESIGN) && contextright != LOC_ENUM) {nmright = 0;}
-		/* nmleft and nmright could have been changed to indicate diff is not really in a number */
-		if (!nmleft && !nmright) {return (diff<0)?-1:1;}
-		 NODPRINT("specialnum - invert %d - context %d", invert, context);
-		/* special cases, +, -, . at diff */
-		/* if not scientific notation (checked before) we can only have - or + at diff if at start */
-		/* - always smaller */
-		if (start == left) {
-			 NODPRINT("specialnum start: %s vs %s    diff %d", left, right, diff);
-			/* difference is at start of number */
-			if (*left == '-') {
-				return -1;
-			} else if (*right == '-') {
-				return 1;
-			} else if (*left == '+') {
-				left++ ; alen--;
-				if (alen == 0) {return 1;}
-				result=naturalcompare(left,right,alen,blen);
-				if (result == 0) {
-					return 1;
-				} else {
-					return result;
-				}
-			} else if (*right == '+') {
-				right++ ; blen--;
-				if (blen == 0) {return -1;}
-				result=naturalcompare(left,right,alen,blen);
-				if (result == 0) {
-					return -1;
-				} else {
-					return result;
-				}
-			} else if (*left == '.') {
-				if (nmright == NM_DIGIT) {
-					/* if the decimal point is in the dif and the other is a number, 
-					   diff works, as . < number */
-					if (!invert) {return (diff<0)?-1:1;} else {return (diff<0)?1:-1;}
-				} else {
-					/* if left is . its number is longer, and left > right */
-					if (!invert) {return 1;} else {return -1;}
-				}
-			} else if (*right == '.') {
-				if (nmleft == NM_DIGIT) {
-					/* if the decimal point is in the dif and the other is a number, 
-					   diff works, as . < number */
-					if (!invert) {return (diff<0)?-1:1;} else {return (diff<0)?1:-1;}
-				} else {
-					/* if right is . its number is longer, and left < right */
-					if (!invert) {return -1;} else {return 1;}
-				}
-			} else if (nmleft != NM_DIGIT || nmright != NM_DIGIT) {
-				/* if one not a digit, diff decides (both not digit was tested earlier) */
-				if (!invert) {return (diff<0)?-1:1;} else {return (diff<0)?1:-1;}
-			} else {
-				result = naturalcompare_simplenum(left,alen,right,blen,diff,secondaryDiff,invert);
-				if (result == 0) {return startingzero;}
-				return result;
-			}
+		} else if (tb.type == NAT_CHAR) {
+			return nat_cmpnumchar(tb.c);
 		} else {
-			 NODPRINT("specialnum: %s vs %s  context=%d nmleft=%d nmright=%d diff %d", left, right, context, nmleft, nmright, diff);
-			if (context < LOC_SIGNNUM) {
-				/* like at start; if we are not yet in a number, use diff, otherwise numbers sort first */
-				if (nmleft != NM_DIGIT) {
-					if (nmright != NM_DIGIT) {
-						return (diff<0)?-1:1;
-					} else {
-						return 1;
-					}
-				} else if (nmright != NM_DIGIT) {
-					return -1;
-				}
-			} else {
-				if (!nmleft) {
-					if (!invert) {return -1;} else {return 1;}
-				}
-				if (!nmright) {
-					if (!invert) {return 1;} else {return -1;}
-				}
-			}
-			if (context == LOC_DECIMAL || context == LOC_DECIMALNUM) {
-				/* after the decimal point, first diff decides */
-				if (!invert) {return (diff<0)?-1:1;} else {return (diff<0)?1:-1;}
-			}
-			result = naturalcompare_simplenum(left,alen,right,blen,diff,secondaryDiff,invert);
-			if (result == 0) {return startingzero;}
-			return result;
+			result = nat_cmpnum(a,alen,&ta,b,blen,&tb,&deferred);
+			if (result) return result;
 		}
+		/*
+			tokens are equal (but may differ in length, e.g. 1 and +1; that only happens
+			for + signs, which always set deferred, so the case differences
+			(secondary, only collected up to the first difference) are never needed then)
+		*/
+		sa = ta.end; sb = tb.end;
 	}
-	fprintf(stderr,"internal error,we should not get here");
-	exit(1);
 }
 
 int DStringCompare(DString *a, DString *b) {
@@ -1558,4 +1457,3 @@ char *tempfilename() {
 
 
 #endif
-
