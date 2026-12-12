@@ -4,6 +4,13 @@ proc refseq_ngmlr_job {refseq {preset ont}} {
 	set tail [file tail $refseq]
 	set ngmlrrefseqdir $refseq.ngmlr.$preset
 	set ngmlrrefseq $ngmlrrefseqdir/$tail
+	if {[file exists $ngmlrrefseq]} {
+		if {[file mtime $ngmlrrefseq] >= [file mtime $refseq]} {
+			return $ngmlrrefseq
+		} else {
+			file delete $ngmlrrefseq
+		}
+	}
 	if {[jobtargetexists $ngmlrrefseq]} {
 		return $ngmlrrefseq
 	}

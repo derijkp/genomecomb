@@ -5,9 +5,15 @@ proc refseq_minimap2_job {refseq {preset {}}} {
 	upvar job_logdir job_logdir
 	job_logfile [file dir $refseq]/refseq_minimap2_[file tail $refseq]_$preset [file dir $refseq] "cg refseq_minimap2 $refseq $preset"
 	set minimap2refseq $refseq.minimap2.$preset
-	if {[file exists $minimap2refseq]} {return $minimap2refseq}
+	if {[file exists $minimap2refseq]} {
+		if {[file mtime $minimap2refseq] >= [file mtime $refseq]} {
+			return $minimap2refseq
+		} else {
+			file delete $minimap2refseq
+		}
+	}
 	set tail [file tail $refseq]
-	if {[jobtargetexists [list $minimap2refseq] $refseq]} {	
+	if {[jobtargetexists [list $minimap2refseq] $refseq]} {
 		return $minimap2refseq
 	}
 	job [job_relfile2name minimap2_2refseq- $refseq] -deps {$refseq} -targets {$minimap2refseq} -vars {preset} -code {
@@ -24,9 +30,11 @@ proc refseq_minimap2_job {refseq {preset {}}} {
 		if {$size < 10000000000} {set size 10000000000}
 		map_minimap2_presets $preset mpreset refpreset extraopts
 		if {$preset eq "ontshort"} {
-			set temp [catch_exec minimap2 -I $size -x map-ont -k 5 -w 1 -d $target.temp $dep]
+			set temp [catch_exec minimap2 -I $size -x map-ont -k 8 -w 1 -d $target.temp $dep]
 		} elseif {$preset eq "short"} {
-			set temp [catch_exec minimap2 -I $size -x sr -k 6 -w 2 -d $target.temp $dep]
+			set temp [catch_exec minimap2 -I $size -x sr -k 8 -w 1 -d $target.temp $dep]
+		} elseif {$preset eq "trna"} {
+			set temp [catch_exec minimap2 -I $size -x splice -k7 -w3 -d $target.temp $dep]
 		} else {
 			set temp [catch_exec minimap2 -I $size -x $mpreset -d $target.temp $dep]
 		}
@@ -96,6 +104,7 @@ proc map_mem_minimap2 {mem threads preset deps} {
 # custom presets
 # ontshort : ONT optimized to find (very) short matches
 # short : short read optimized to find (very) short matches
+# trna : ont tRNA alignment
 # splicesmall : minimap2 splice  preset with parameters set to detect small exons (can lead to errors in others)
 # splicesens : minimap2 splice  preset with parameters set to be more sensitive
 # splicesrsens : minimap2 splice:sr  preset with parameters set to be more sensitive
@@ -127,12 +136,17 @@ proc map_minimap2_presets {value mpresetVar refpresetVar extraoptsVar} {
 		# have to keep this and change just before using because it needs a different index
 		set mpreset map-ont
 		set refpreset ontshort
-		lappend extraopts -n 1 -m 1 -k 5 -w 1 -s 20
+		lappend extraopts -n 1 -m 1 -k 8 -w 1 -s 20 -r 50 -f 0 --q-occ-frac 0 --no-long-join --secondary=yes -N 50
 	} elseif {$value in "short"} {
 		# have to keep this and change just before using because it needs a different index
 		set mpreset sr
 		set refpreset short
-		lappend extraopts -n 1 -m 5 -k 6 -w 2 -s 20 -r 50 --no-long-join --secondary=yes -N 50
+		lappend extraopts -n 1 -m 5 -k 8 -w 1 -s 20 -r 50 -f 0 --q-occ-frac 0 --no-long-join --secondary=yes -N 50
+	} elseif {$value in "trna"} {
+		# have to keep this and change just before using because it needs a different index
+		set mpreset splice
+		set refpreset trna
+		lappend extraopts -y -t8 -ax splice -k7 -w3 -n1 -m13 -s30 -A2 -B1 --score-N 0 -O1,32 -E1,0
 	} elseif {$value in "avapb"} {
 		set mpreset ava-pb
 		set refpreset ava-pb

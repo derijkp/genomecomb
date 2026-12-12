@@ -1,6 +1,13 @@
 proc refseq_hisat2_job {refseq {preset {}}} {
 	upvar job_logdir job_logdir
 	set hisat2refseq $refseq.hisat2
+	if {[file exists $hisat2refseq]} {
+		if {[file mtime $hisat2refseq] >= [file mtime $refseq]} {
+			return $hisat2refseq
+		} else {
+			file delete $hisat2refseq
+		}
+	}
 	if {[file exists $hisat2refseq]} {return $hisat2refseq}
 	if {[jobtargetexists [list $hisat2refseq] $refseq]} return
 	job [job_relfile2name hisat2_2refseq- $refseq] -deps {

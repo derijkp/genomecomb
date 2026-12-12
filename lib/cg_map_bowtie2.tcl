@@ -1,6 +1,13 @@
 proc refseq_bowtie2_job {refseq} {
 	upvar job_logdir job_logdir
 	set bowtie2refseq $refseq.bowtie2/[file tail $refseq]
+	if {[file exists $bowtie2refseq]} {
+		if {[file mtime $bowtie2refseq] >= [file mtime $refseq]} {
+			return $bowtie2refseq
+		} else {
+			file delete $bowtie2refseq
+		}
+	}
 	job [job_relfile2name bowtie2refseq- $refseq] -deps {$refseq} -targets {$refseq.bowtie2 $bowtie2refseq.1.bt2} \
 	-vars {refseq} -code {
 		file mkdir $refseq.bowtie2.temp

@@ -27,7 +27,13 @@ proc refseq_bwa_job {refseq {preset {}}} {
 	set refseq [file_absolute $refseq]
 	set bwarefseq $refseq.bwa/[file tail $refseq]
 	set bwarefseqfa [file root $bwarefseq].fa
-	if {[file exists $bwarefseqfa]} {return $bwarefseqfa}
+	if {[file exists $bwarefseqfa]} {
+		if {[file mtime $bwarefseqfa] >= [file mtime $refseq]} {
+			return $bwarefseqfa
+		} else {
+			file delete $bwarefseqfa
+		}
+	}
 	set tail [file tail $refseq]
 	set targets [list $bwarefseq $bwarefseq.fai]
 	foreach ext {amb ann bwt pac sa} {

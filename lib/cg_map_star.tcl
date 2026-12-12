@@ -24,7 +24,13 @@ proc refseq_star_job {refseq {gtffile {}} {threads 4}} {
 	set refseq [refseq $refseq]
 	set gtffile [file_absolute $gtffile]
 	set starrefseq $refseq.star
-	if {[file exists $starrefseq]} {return $starrefseq}
+	if {[file exists $starrefseq]} {
+		if {[file mtime $starrefseq] >= [file mtime $refseq]} {
+			return $starrefseq
+		} else {
+			file delete $starrefseq
+		}
+	}
 	if {[jobtargetexists [list $starrefseq] $refseq]} return
 	job [job_relfile2name star_2refseq- $refseq] -deps {
 		$refseq
