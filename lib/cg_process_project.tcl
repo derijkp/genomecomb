@@ -275,7 +275,7 @@ proc process_project_job {args} {
 			set extra_reports_mastr $value
 		}
 		-jobsample {
-			if {![isint $value]} {error "-jobsample must be an integer"}
+			if {![isint [lindex $value 0]]} {error "-jobsample must be an integer"}
 			set jobsample $value
 		}
 		-keepsams {
@@ -465,7 +465,7 @@ proc process_project_job {args} {
 				}
 			}
 		}
-		if {!$jobsample || $validate} {
+		if {$jobsample in {{} 0} || $validate} {
 			process_sample_job -todoVar todo {*}$sampleargs $dir
 		} else {
 			# find deps and targets by running the process_sample_job with job_getinfo set to 1
@@ -476,8 +476,12 @@ proc process_project_job {args} {
 			foreach {deps targets} [job_getinfo 0] break
 			if {$targetfile ne ""} {lappend deps $targetfile}
 			logverbose $verbose
+			set opts {}
+			if {[llength $jobsample] > 1} {
+				lappend opts -mem [lindex $jobsample 1]
+			}
 			# run the actual job with deps and targets found
-			job process_sample-$sample -cores $jobsample -deps $deps -targets $targets -vars {
+			job process_sample-$sample -cores [lindex $jobsample 0] {*}$opts -deps $deps -targets $targets -vars {
 				sampleargs dir jobsample
 			} -code {
 				if {$jobsample > 1} {

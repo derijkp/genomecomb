@@ -122,6 +122,7 @@ Currently supported are: flair, isoquant, flames
 ; -iso_joint isocallers: perform joint analysis on the given list of isoform callers: the resulting isoforms of 
   all per sample runs using the isoform caller (so must be in -isocallers) are combined, and each sample is recalled
   with the combination of isoforms (including novel ones found in at least 2 samples default) as reference
+  note: use the full name of the isoform caller, i.e. including the preset, e.g. isoquant_sc
 ; -iso_joint_min integer: minimum number of samples an isoform has to be found in to be included in the joint analysis
 ; -organelles organelles: (space separated) list of chromosomes that are organelles (that are treated differently in some analysis)
 If not given explicitely, the ones indicated in the file $refdb/extra/reg_*_organelles.tsv (if present) will be used
@@ -174,7 +175,8 @@ of resulting variants. This option can be added multiple times (with different f
 ; -jobsample integer: By default (0) the processing of each sample is split in many separate jobs.
 If you have to process many samples with relatively short individual runtimes or your cluster limits the number of jobs
 you can set this to 1 or more to run each sample in only one job, thus reducing the job managment overhead.
-The number given is the number of cores assigned to each such job.
+The number given is the number of cores assigned to each such job. You can add a second value (with a space) 
+to specify the amount of memory to request for such jobs, e.g. -jobsample '8 16G'
 ; -keepfields fieldlist: Besides the obligatory fields, include only the
 fields in fieldlist (space separated) in the multicompar file. Default is
 to use all fields present in the file (*). All fields will still be used
