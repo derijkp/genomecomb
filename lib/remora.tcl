@@ -25,10 +25,11 @@ proc modkit_job {args} {
 		catch_exec samtools index $tempfile
 		set bamfile $tempfile
 	}
-	exec modkit pileup $bamfile $target.temp.gz \
+	exec modkit pileup $bamfile $target.temp \
 		--ref $refseq \
 		--cpg --combine-strands --modified-bases C --combine-mods \
 		>@ stdout 2>@ stderr
+	cg gzip $target.temp
 	file rename -force $target.temp.gz $target
 	if {[file extension $bamfile] eq ".cram"} {
 		file delete $tempfile
